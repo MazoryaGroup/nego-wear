@@ -181,7 +181,7 @@ export default function interactions(app, t, lang) {
       status.focus();
     };
   }
-  all("form:not([data-checkout])").forEach(
+  all("form:not([data-checkout],#st-check,.db-form)").forEach(
     (form) =>
       (form.onsubmit = (e) => {
         e.preventDefault();

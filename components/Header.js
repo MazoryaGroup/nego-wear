@@ -1,4 +1,5 @@
 import "../css/header.css";
+import { s } from "../studio/state.js";
 import Navbar from "./Navbar.js";
 
 const paths = {
@@ -15,6 +16,9 @@ function trigger(id, label, content) {
 }
 
 export default function Header(t) {
+  const count = s.cart
+    .reduce((n, it) => n + it.qty, 0)
+    .toLocaleString(document.documentElement.lang);
   const search = t("search_43");
   const menu = t("main_pages_5");
   const locationLink = `<a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">${t("store_location_40")}</a>`;
@@ -42,8 +46,8 @@ export default function Header(t) {
       <a class="nw-brand" href="#/"><span class="wordmark">NEGO WEAR</span></a>
       <div class="nw-actions">
         ${trigger("search", search, icon("search") + `<span>${search}</span>`)}
-        <a href="#/sign-up" aria-label="${t("sign_up_51")}"><img width="22" height="22" src="/assets/688609b7740a71f6296d0a1f_circle-user.webp" alt=""></a>
-        ${trigger("bag", t("cart_58") + " " + t("0_59"), icon("bag") + `<span>${t("cart_58")}</span><bdi>${t("0_59")}</bdi>`)}
+        <a href="#/dashboard" aria-label="${t("nw_account")}"><img width="22" height="22" src="/assets/688609b7740a71f6296d0a1f_circle-user.webp" alt=""></a>
+        ${trigger("bag", t("cart_58") + " " + count, icon("bag") + `<span>${t("cart_58")}</span><bdi>${count}</bdi>`)}
       </div>
     </div>
     ${dialog("menu", menu, Navbar(t) + `<div class="nw-extra">${locationLink}${phone}</div>`)}
@@ -55,13 +59,17 @@ export default function Header(t) {
       <button type="submit" aria-label="${search}">${icon("search")}</button>
     </form>`,
     )}
-    ${dialog("bag", t("your_cart_62"), `<p>${t("no_items_found_69")}</p><a class="nw-shop" href="#/shop">${t("shop_48")}</a>`)}
+
   </header>`;
 }
 
 export function initHeader(app) {
   const root = app.querySelector(".nw");
   if (!root) return;
+  const bag = root.querySelector(".nw-bag");
+  bag.removeAttribute("aria-haspopup");
+  bag.removeAttribute("aria-controls");
+  bag.onclick = () => (location.hash = "/dashboard/cart");
   root.addEventListener("click", (event) => {
     const trigger = event.target.closest("button[aria-controls]");
     if (trigger) {

@@ -202,11 +202,11 @@ export function previewCheckout(form) {
     shippingCost: 0,
   };
   function clearOnExit() {
-    if (location.hash === "#/order-confirmation") return;
+    if (location.hash === "#/dashboard/store-receipt") return;
     preview = null;
     window.removeEventListener("hashchange", clearOnExit);
   }
   window.addEventListener("hashchange", clearOnExit);
-  location.hash = "/order-confirmation";
+  location.hash = "/dashboard/store-receipt";
   return true;
 }

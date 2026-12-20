@@ -228,8 +228,8 @@ export default function Home(t) {
             <div class="home-hero-right">
               <p class="explore-para">${t("explore_our_curated_collection_of_pr_427")}</p>
               <div class="overflow-hidden">
-                <a href="#/shop" class="shop-button w-inline-block">
-                  <div>${t("shop_now_428")}</div></a></div></div></div></div>
+                <a href="#/dashboard/garments" class="shop-button w-inline-block">
+                  <div>${t("nw_custom")}</div></a></div></div></div></div>
         <div data-delay="4000" class="hero-slider w-slider" data-autoplay="true" data-easing="ease" data-hide-arrows="false" data-disable-swipe="false" data-autoplay-limit="0" data-nav-spacing="3" data-duration="500" data-infinite="true">
           <div class="hero-mask w-slider-mask">
             <div class="hero-slide _01 w-slide"></div>

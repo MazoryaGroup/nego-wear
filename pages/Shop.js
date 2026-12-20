@@ -1,3 +1,5 @@
+import { picture } from "../studio/visuals.js";
+import { fresh } from "../studio/state.js";
 import fa from "../lang/fa.json";
 import en from "../lang/en.json";
 import { products, productCard } from "../code/catalog.js";
@@ -110,7 +112,7 @@ export default function Shop(t) {
       <div class="container">
        <div class="wrapper shop-wrapper">
         <div class="shop-top-block">
-         <h1 class="story-title middle" id="shop-heading">${t("our_shop_570")}</h1>
+         <h1 class="story-title middle" id="shop-heading">${t("our_shop_570")}</h1><div class="print-picker">${[0, 1, 2].map((model) => `<a href="#/dashboard/studio?model=${model}">${picture({ ...fresh(), model, color: [0, 3, 2][model], art: [0, 1, 2][model] })}<span>${t("nw_model" + model)} · ${t("nw_custom")}</span></a>`).join("")}</div>
         </div>
         <div class="shop-bottom-block">
          <div class="shop-toolbar">

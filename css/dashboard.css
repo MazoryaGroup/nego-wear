@@ -1,0 +1,367 @@
+.Dashboard {
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  background: #faf9f7;
+  min-height: 100svh;
+  color: #201f1e;
+  font-size: 15px;
+  line-height: 1.6;
+  --edge: #e6e3df;
+  --accent: #701c2d;
+}
+.Dashboard :is(.db-side, .db-bar) :is(a, button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  text-decoration: none;
+  cursor: pointer;
+}
+.db-side {
+  height: 100svh;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: white;
+  border-inline-end: 1px solid var(--edge);
+  padding: 0 18px 22px;
+  z-index: 40;
+}
+.Dashboard .db-side .wordmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88px;
+  font:
+    900 25px/1 "Inter Tight",
+    sans-serif;
+  letter-spacing: -0.06em;
+}
+.db-side nav {
+  display: grid;
+  gap: 4px;
+  padding-block: 12px 25px;
+}
+.db-side hr {
+  height: 1px;
+  border: 0;
+  background: var(--edge);
+  margin: 10px 12px;
+}
+.db-side nav a,
+.db-side button,
+.db-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+}
+.db-side nav bdi {
+  margin-inline-start: auto;
+}
+.Dashboard .db-side .selected {
+  background: #211f1e;
+  color: white;
+}
+.Dashboard .db-side [data-logout] {
+  margin-top: auto;
+  color: var(--accent);
+}
+.Dashboard .db-side :is(a:not(.selected), button):hover {
+  background: #f6f2ef;
+}
+.db-bar {
+  display: flex;
+  align-items: center;
+  background: white;
+  border-bottom: 1px solid var(--edge);
+  padding-inline: 4%;
+  gap: 16px;
+  height: 76px;
+}
+.db-bar [data-lang] {
+  margin-inline-start: auto;
+}
+.db-bar .db-user {
+  padding-block: 3px;
+  border-inline-start: 1px solid var(--edge);
+  border-radius: 0;
+  padding-inline-end: 0;
+}
+.db-user bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 16vw;
+}
+.db-main {
+  min-width: 0;
+}
+.db-menu,
+.db-overlay {
+  display: none;
+}
+.Dashboard .st-wrap {
+  width: 92%;
+  padding: 36px 0 64px;
+  max-width: 1340px;
+  animation: none;
+}
+.Dashboard .st-wrap h1 {
+  font-size: clamp(28px, 3vw, 44px);
+}
+.Dashboard .st-canvas {
+  top: 18px;
+  height: calc(100svh - 56px);
+  max-height: 750px;
+  border-radius: 14px;
+}
+.Dashboard .st-studio {
+  grid-template-columns: 1.12fr 1fr;
+  gap: 4%;
+}
+.Dashboard .st-wrap .db-save {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  border: 1px solid #222;
+  padding: 10px;
+}
+.Dashboard .st-wrap :is(button, input, .primary, .secondary) {
+  border-radius: 6px;
+}
+.Dashboard .st-swatches button {
+  border-radius: 50%;
+}
+.db-hero,
+.db-kpis a,
+.db-grid > *,
+.db-form,
+.db-address {
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+}
+.db-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(28px, 4vw, 70px);
+  background: linear-gradient(115deg, #e7ded2, #f4f0e9);
+  isolation: isolate;
+}
+.db-hero > div:first-child {
+  width: 50%;
+  overflow-wrap: anywhere;
+}
+.db-hero .primary {
+  background: #701c2d;
+  border-color: #701c2d;
+  margin-top: 12px;
+}
+.db-hero h1 {
+  margin-bottom: 6px;
+}
+.db-hero small {
+  color: #701c2d;
+  margin-top: 0;
+  font-size: 17px;
+}
+.db-art {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 49%;
+  z-index: -1;
+  direction: ltr;
+}
+html[dir="rtl"] .db-art {
+  left: 0;
+  right: auto;
+}
+.db-art .mock {
+  position: absolute;
+  width: 72%;
+  max-width: 340px;
+  top: 50%;
+  left: 0;
+  transform: translateY(-53%) rotate(-12deg);
+}
+.db-art .mock + .mock {
+  transform: translateY(-40%) rotate(10deg);
+  left: 25%;
+}
+.db-kpis,
+.db-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-block: 22px 40px;
+}
+.db-grid > * {
+  padding: 18px;
+  min-width: 0;
+}
+.db-grid .mock {
+  margin-bottom: 16px;
+  background: #f6f4f1;
+  border-radius: 8px;
+}
+.db-kpis a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 24px;
+}
+.db-kpis strong {
+  font-size: 30px;
+  color: var(--accent);
+}
+.db-kpis a:hover,
+.db-grid a:hover {
+  border-color: var(--accent);
+}
+.db-form,
+.db-address {
+  padding: 24px;
+  max-width: 720px;
+  margin-block: 16px;
+}
+.db-form label {
+  display: block;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+.db-form input,
+.st-check select {
+  width: 100%;
+  background: #faf9f7;
+  border: 1px solid #ddd;
+  padding: 12px;
+  margin-top: 8px;
+}
+.db-form output {
+  margin-inline: 12px;
+}
+.db-address {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.db-address button {
+  color: var(--accent);
+}
+.Dashboard .st-order {
+  padding: 16px;
+  background: white;
+  border-radius: 8px;
+  margin-block: 8px;
+}
+.Dashboard .st-order span:first-of-type {
+  background: #f4e9e9;
+  padding: 4px 12px;
+  color: var(--accent);
+  border-radius: 20px;
+  font-size: 13px;
+}
+@media (max-width: 1120px) {
+  .Dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .db-menu {
+    display: flex;
+    padding: 7px;
+  }
+  .db-side {
+    display: none;
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: min(278px, 85vw);
+  }
+  .show-nav .db-side {
+    display: flex;
+  }
+  .show-nav .db-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #1117;
+    z-index: 39;
+    border: 0;
+  }
+}
+@media (max-width: 760px) {
+  .db-bar {
+    height: 62px;
+    gap: 7px;
+    font-size: 13px;
+  }
+  .db-user bdi {
+    display: none;
+  }
+  .Dashboard .st-wrap {
+    padding-top: 18px;
+  }
+  .Dashboard .st-studio {
+    grid-template-columns: 100%;
+    gap: 16px;
+  }
+  .Dashboard .st-canvas {
+    height: auto;
+    top: 0;
+  }
+  .db-kpis,
+  .db-grid {
+    gap: 8px;
+    margin-block: 16px 26px;
+  }
+  .db-kpis a {
+    flex-direction: column-reverse;
+    justify-content: start;
+    padding: 13px 4px;
+    gap: 3px;
+    font-size: 12px;
+    text-align: center;
+  }
+  .db-kpis strong {
+    font-size: 23px;
+  }
+  .db-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .db-grid > * {
+    padding: 10px;
+  }
+  .db-hero {
+    padding: 24px;
+  }
+  .db-hero > div:first-child {
+    width: 100%;
+  }
+  .db-art {
+    position: relative;
+    width: min(100%, 320px);
+    height: 185px;
+    margin: 12px auto -24px;
+  }
+  .db-art .mock {
+    width: 70%;
+  }
+  .db-hero .primary {
+    min-height: 42px;
+  }
+  .Dashboard .st-order {
+    font-size: 13px;
+    gap: 10px;
+  }
+  .db-form {
+    padding: 16px;
+  }
+}

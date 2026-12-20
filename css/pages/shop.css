@@ -359,3 +359,55 @@ html[lang="fa"] body .Shop .shop-top-block .story-title {
     height: 420px;
   }
 }
+.Shop .shop-top-block {
+  display: block;
+  width: 100%;
+}
+.print-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 28px auto 0;
+  max-width: 980px;
+}
+.print-picker a {
+  background: #f4f2ee;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 12px;
+  color: #191918;
+  text-decoration: none;
+}
+.print-picker a:hover {
+  outline: 1px solid #701c2d;
+}
+.print-picker .mock {
+  position: relative;
+  width: min(180px, 100%);
+  aspect-ratio: 1;
+}
+.print-picker .mock > img {
+  width: 100%;
+}
+.print-picker .print-zone {
+  position: absolute;
+  left: 34%;
+  width: 32%;
+  aspect-ratio: 1;
+}
+.print-picker .print-zone img {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+}
+@media (max-width: 600px) {
+  .print-picker {
+    gap: 5px;
+  }
+  .print-picker a {
+    font-size: 12px;
+    padding: 4px;
+    line-height: 1.6;
+  }
+}
