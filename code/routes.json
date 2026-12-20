@@ -1,0 +1,27 @@
+{
+  "/Password": "Password",
+  "/404": "NotFound",
+ 
+  "/checkout": "Checkout",
+  "/contact-us": "ContactUs",
+  "/faq": "FAQ",
+  "/": "Home",
+  "/login": "Auth",
+  "/order-confirmation": "OrderConfirmation",
+
+  "/product/black-leather-jacket": "ProductDetails",
+  "/product/black-washed-shirt": "ProductDetails",
+  "/product/flared-skirt": "ProductDetails",
+  "/product/jewellery-bag": "ProductDetails",
+  "/product/leather-hand-bag": "ProductDetails",
+  "/product/leather-jacket-2": "ProductDetails",
+  "/product/leather-jacket": "ProductDetails",
+  "/product/leather-oxford-jacket": "ProductDetails",
+  "/product/leather-oxford-pairs": "ProductDetails",
+  "/shop": "Shop",
+  "/sign-up": "Auth",
+  "/utility-pages/changelog": "Changelog",
+  "/utility-pages/refund-policy": "RefundPolicy",
+ 
+  "/forgot-password": "Auth"
+}

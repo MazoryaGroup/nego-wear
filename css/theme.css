@@ -1,0 +1,188 @@
+@font-face {
+  font-family: "Inter Tight";
+  src: url("/fonts/inter-tight-latin-wght-normal.woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Vazirmatn;
+  src: url("/fonts/vazirmatn-arabic-wght-normal.woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+body {
+  font-family: var(--font-en);
+}
+html[dir="rtl"] body,
+html[dir="rtl"]
+  body
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    a,
+    button,
+    input,
+    textarea,
+    select,
+    div,
+    label,
+    span
+  ):not([class*="w-icon"]):not(.wordmark) {
+  font-family: var(--font-fa);
+  letter-spacing: normal;
+}
+[dir="rtl"]
+  :is(
+    .w-input,
+    .w-select,
+    .w-dropdown-link,
+    .w-tab-link,
+    .w-slide,
+    .w-dropdown-toggle
+  ) {
+  text-align: start;
+}
+[dir="rtl"] :is(h1, h2, h3, .exclusive-product-name) {
+  line-height: 1.45;
+}
+[data-lang] {
+  cursor: pointer;
+  padding: 2px 6px;
+  background: transparent;
+  font-family: "Inter Tight", Vazirmatn, sans-serif;
+}
+.floating {
+  position: fixed;
+  inset: 15px 15px auto auto;
+  z-index: 100000;
+  background: #111;
+  color: white;
+  border-radius: 20px;
+  padding: 8px 18px;
+}
+.wordmark {
+  font:
+    900 19px/1 "Inter Tight",
+    sans-serif;
+  white-space: nowrap;
+  letter-spacing: -0.06em;
+  direction: ltr;
+  display: block;
+  color: #111;
+  text-align: center;
+}
+.footer .wordmark {
+  font-size: 16vw;
+  color: white;
+}
+.footer-logo-link {
+  text-decoration: none;
+  max-width: 100%;
+}
+a[href^="tel:"],
+.product-price,
+.discount-price {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.w-slider-mask {
+  display: grid;
+  grid-template-columns: 100%;
+}
+.w-slider-mask > .w-slide {
+  grid-area: 1/1;
+  opacity: 0;
+  transition: opacity 0.65s;
+  pointer-events: none;
+}
+.w-slider-mask > .w-slide.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+.w-slider-dot {
+  padding: 0;
+  margin-inline: 4px;
+}
+.w-slider-nav {
+  direction: ltr;
+}
+.faq-item:not(.expanded) .faq-answer-wrap {
+  display: none;
+}
+.faq-question-wrap:after {
+  content: "+";
+  font-size: 24px;
+}
+.expanded .faq-question-wrap:after {
+  content: "−";
+}
+.faq-question-wrap .lottie-animation {
+  display: none;
+}
+.product-image,
+.faq-question-wrap,
+.w-tab-link,
+.button-product {
+  cursor: pointer;
+}
+.add-to-cart {
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.product-overflow:is(:hover, :focus-within) .add-to-cart,
+.product-item-block:is(:hover, :focus-within) .add-to-cart {
+  opacity: 1;
+  pointer-events: auto;
+}
+.button-product[aria-checked="true"] {
+  outline: 2px solid #222;
+}
+.marquee-main-wrap {
+  direction: ltr;
+  overflow: hidden;
+}
+.marquee-wrap {
+  animation: roll 32s linear infinite;
+}
+@keyframes roll {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes reveal {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+.page .main-wrapper > section:not(.footer) {
+  animation: reveal 0.45s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.Home .home-hero-wrapper {
+  pointer-events: none;
+}
+.Home .home-hero-wrapper a {
+  pointer-events: auto;
+}
+.Home .hero-slide:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* Shared focus treatment for keyboard navigation. */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

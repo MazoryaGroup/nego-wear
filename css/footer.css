@@ -1,0 +1,197 @@
+.nego-footer {
+  --accent: #701c2d;
+  background: #111;
+  color: #f7f5f2;
+}
+.nego-footer .footer-wrapper {
+  padding-block: clamp(42px, 5vw, 76px) 25px;
+  gap: clamp(38px, 4.4vw, 70px);
+}
+.nego-footer .footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(335px, 1fr);
+  gap: clamp(36px, 6vw, 104px);
+}
+.nego-footer .footer-left {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.nego-footer .footer-pages-links {
+  gap: 18px;
+  min-width: 0;
+}
+.nego-footer .pages-title {
+  font-weight: 600;
+  line-height: 1.55;
+}
+.nego-footer .pages-link-flex {
+  align-items: flex-start;
+  gap: 9px;
+}
+.nego-footer .page-link,
+.nego-footer .address,
+.nego-footer .copyright-text-dark {
+  color: #bababa;
+}
+.nego-footer .page-link {
+  line-height: 1.55;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.nego-footer .page-link:is(:hover, .w--current) {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: #cf8293;
+}
+.nego-footer .footer-right {
+  max-width: 440px;
+  gap: 20px;
+  justify-self: end;
+  min-width: 0;
+}
+.nego-footer .subscribe-text {
+  font-size: clamp(19px, 1.65vw, 25px);
+  line-height: 1.45;
+}
+.nego-footer .form-block-subscribe {
+  margin: 0;
+  width: 100%;
+}
+.nego-footer .form-subscribe {
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  border: 1px solid #525252;
+  margin: 0;
+  gap: 4px;
+}
+.nego-footer .form-subscribe:focus-within {
+  border-color: #f7f5f2;
+}
+.nego-footer .text-field-subscribe {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 8px 10px;
+  border: none;
+  text-align: left;
+  color: white;
+  font-size: 16px;
+}
+.nego-footer .text-field-subscribe::placeholder {
+  color: #aaa;
+}
+.nego-footer .subscribe-button {
+  position: static;
+  inset: auto;
+  transform: none;
+  width: auto;
+  height: 44px;
+  padding: 8px 16px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+.nego-footer .subscribe-button:hover,
+.nego-footer .subscribe-button:focus-visible {
+  background: #f7f5f2;
+  color: #111;
+}
+.nego-footer .footer-informations {
+  gap: 14px;
+}
+.nego-footer .address {
+  line-height: 1.6;
+  font-size: 15px;
+}
+.nego-footer .footer-copyright-contents,
+.nego-footer .left-footer,
+.nego-footer .copyright-flex {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+}
+.nego-footer .footer-copyright-contents {
+  padding-top: 24px;
+  gap: 18px;
+  justify-content: space-between;
+}
+.nego-footer .left-footer {
+  gap: 18px;
+}
+.nego-footer .copyright-flex {
+  gap: 5px;
+}
+.nego-footer :is(.copyright-text, .copyright-text-dark, .outside-link) {
+  font-size: 13px;
+  line-height: 1.65;
+}
+.nego-footer .social-block {
+  gap: 8px;
+}
+.nego-footer .social-link {
+  display: inline-flex;
+  background: #292929;
+  color: white;
+  transition: background 0.2s;
+}
+.nego-footer .social-link:hover {
+  background: var(--accent);
+}
+.nego-footer :is(a, input[type="submit"]):focus-visible {
+  outline: 2px solid #f7f5f2;
+  outline-offset: 3px;
+}
+@media (max-width: 991px) {
+  .nego-footer .footer-top {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .nego-footer .footer-right {
+    max-width: none;
+    justify-self: stretch;
+  }
+  .nego-footer .footer-informations {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .nego-footer .footer-copyright-contents,
+  .nego-footer .left-footer {
+    flex-direction: column;
+    gap: 14px;
+    text-align: center;
+  }
+  .nego-footer .copyright-flex {
+    justify-content: center;
+  }
+}
+@media (max-width: 640px) {
+  .nego-footer .footer-left {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 14px;
+  }
+  .nego-footer .footer-pages-links:last-child {
+    grid-column: 1/-1;
+  }
+  .nego-footer .footer-pages-links:last-child .pages-link-flex {
+    flex-flow: row wrap;
+    gap: 12px 22px;
+  }
+  .nego-footer .footer-pages-links {
+    gap: 12px;
+  }
+  .nego-footer .pages-link-flex {
+    gap: 8px;
+  }
+  .nego-footer .footer-informations {
+    grid-template-columns: 1fr;
+  }
+  .nego-footer .subscribe-button {
+    padding-inline: 12px;
+  }
+  .nego-footer .page-link {
+    font-size: 14px;
+  }
+}

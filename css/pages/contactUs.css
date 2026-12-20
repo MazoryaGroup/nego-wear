@@ -1,0 +1,175 @@
+@font-face {
+  font-family: "Bodoni Moda";
+  src: url("/fonts/bodoni-moda-latin-standard-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+.ContactUs {
+  min-height: 100svh;
+  --contact-accent: #701c2d;
+  --contact-ink: #111;
+}
+.ContactUs :is(.contact-section, .contact-information-section) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  color: var(--contact-ink);
+}
+.ContactUs .contact-section {
+  min-height: clamp(650px, 95svh, 980px);
+}
+.ContactUs .contact-information-section {
+  background: #f7f5f2;
+  min-height: clamp(440px, 47vw, 780px);
+}
+.ContactUs .contact-banner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  contain: size;
+}
+.ContactUs :is(.contact-information, .contact-information-details) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: clamp(40px, 5vw, 86px) clamp(24px, 4vw, 86px);
+}
+.ContactUs .form-block-login {
+  display: block;
+  max-width: 420px;
+}
+.ContactUs .login-title,
+.ContactUs .reach-detail h2 {
+  color: var(--contact-ink);
+  margin: 0;
+  line-height: 1.25;
+  font-size: clamp(36px, 4vw, 62px);
+}
+.ContactUs .login-title {
+  margin-bottom: 26px;
+  padding-bottom: 18px;
+  border-color: #e5e5e5;
+}
+html[lang="en"] .ContactUs :is(.login-title, .reach-detail h2) {
+  font-family: "Bodoni Moda", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-optical-sizing: auto;
+}
+html[lang="fa"]
+  body
+  .ContactUs
+  .main-wrapper
+  :is(.login-title, .reach-detail h2) {
+  font-family: Morabba, Vazirmatn, sans-serif;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.ContactUs .login-block.message {
+  margin-bottom: 32px;
+}
+.ContactUs .text-field-login {
+  border-color: #e5e5e5;
+  transition: border-color 0.2s;
+}
+.ContactUs .text-field-login:focus {
+  border-color: var(--contact-accent);
+  outline: 1px solid var(--contact-accent);
+}
+.ContactUs .text-field-login.text-area {
+  height: 140px;
+  min-height: 100px;
+  resize: vertical;
+}
+.ContactUs .text-field-login[type="email"] {
+  text-align: left;
+}
+.ContactUs .button-01.login-button {
+  background: var(--contact-accent);
+  border: 1px solid var(--contact-accent);
+  color: white;
+  min-height: 48px;
+}
+.ContactUs .button-01.login-button:hover {
+  background: #541321;
+  border-color: #541321;
+}
+.ContactUs .marquee-section {
+  background: var(--contact-accent);
+}
+.ContactUs .marquee-section:is(:hover, :focus-within) .marquee-wrap {
+  animation-play-state: paused;
+}
+.ContactUs .reach-detail {
+  width: 100%;
+  max-width: 470px;
+  display: grid;
+  gap: 32px;
+}
+.ContactUs .contact-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px 20px;
+  margin: 0;
+}
+.ContactUs .info-detail {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.ContactUs .info-detail dd {
+  margin: 0;
+}
+.ContactUs .location-text {
+  font-weight: 600;
+}
+.ContactUs .contact-address {
+  color: #606060;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.ContactUs .contact-address.phone {
+  display: inline-block;
+  max-width: 100%;
+  transition: color 0.25s;
+}
+.ContactUs .contact-address.phone:is(:hover, :focus-visible) {
+  color: var(--contact-accent);
+  text-decoration: underline;
+}
+@media (min-width: 768px) and (max-width: 960px) {
+  .ContactUs .contact-info-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+@media (max-width: 767px) {
+  .ContactUs :is(.contact-section, .contact-information-section) {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .ContactUs .contact-banner {
+    height: clamp(205px, 65vw, 390px);
+    object-position: center 36%;
+  }
+  .ContactUs :is(.contact-information, .contact-information-details) {
+    padding: 40px 20px 56px;
+  }
+  .ContactUs .reach-detail {
+    gap: 24px;
+  }
+  .ContactUs .text-field-login {
+    font-size: 16px;
+  }
+}
+@media (max-width: 480px) {
+  .ContactUs .contact-info-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}

@@ -1,0 +1,227 @@
+@font-face {
+  font-family: "Bodoni Moda";
+  src: url("/fonts/bodoni-moda-latin-standard-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+.Auth {
+  --accent: #701c2d;
+  --ink: #111;
+  color: var(--ink);
+  min-height: 100svh;
+}
+.Auth .login-section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: auto;
+  min-height: 100svh;
+}
+.Auth .login-banner {
+  display: block;
+  object-fit: cover;
+  contain: size;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.Auth .login-information {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100svh;
+  height: auto;
+  padding: 100px clamp(28px, 5vw, 84px) 56px;
+}
+.Auth .auth-head {
+  position: absolute;
+  inset: 30px clamp(28px, 5vw, 84px) auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.Auth .wordmark {
+  text-decoration: none;
+}
+.Auth [data-lang] {
+  color: var(--ink);
+  background: white;
+  border: 1px solid #ddd;
+  padding: 5px 12px;
+  min-width: 50px;
+  min-height: 34px;
+  font-size: 14px;
+}
+.Auth .form-block-login {
+  display: block;
+  width: 100%;
+  max-width: 412px;
+  margin: 0;
+}
+.Auth .login-title {
+  line-height: 1.28;
+  margin: 0 0 24px;
+  padding-bottom: 16px;
+  font-size: clamp(34px, 3.8vw, 56px);
+  border-bottom: 1px solid #e5e5e5;
+}
+html[lang="en"] .Auth .login-title {
+  font-family: "Bodoni Moda", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+html[lang="fa"] body .Auth .login-information .login-title {
+  font-family: Morabba, Vazirmatn, sans-serif;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.Auth .auth-help {
+  color: #555;
+  font-size: 16px;
+  line-height: 1.8;
+  margin-bottom: 24px;
+}
+.Auth .login-form {
+  margin: 0;
+}
+.Auth .login-block {
+  margin-bottom: 18px;
+}
+.Auth .field-label-login {
+  margin: 0 0 8px;
+  display: block;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.Auth .auth-input {
+  position: relative;
+}
+.Auth .text-field-login {
+  height: 48px;
+  color: var(--ink);
+  background: #fff;
+  font-size: 16px;
+  border: 1px solid #d6d6d6;
+  padding: 10px 14px;
+}
+.Auth .text-field-login[type="email"] {
+  text-align: left;
+}
+.Auth .text-field-login[autocomplete$="password"] {
+  padding-inline-end: 50px;
+}
+.Auth .text-field-login:focus,
+.Auth .text-field-login[aria-invalid="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.Auth .auth-eye {
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-end: 2px;
+  width: 44px;
+  background: white;
+  color: #555;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.Auth .auth-eye[aria-pressed="false"] .slash {
+  display: none;
+}
+.Auth .login-check-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 0;
+}
+.Auth .checkbox-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 400;
+  margin: 0;
+  padding: 0;
+}
+.Auth .checkbox-field input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+  margin: 0;
+  cursor: pointer;
+}
+.Auth .auth-error:not(:empty) {
+  display: block;
+  color: var(--accent);
+  font-size: 14px;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+.Auth .auth-status:not([hidden]) {
+  padding: 12px 16px;
+  background: #f7f5f2;
+  line-height: 1.7;
+  font-size: 14px;
+  margin: 14px 0 0;
+}
+.Auth .button-01.login-button {
+  display: block;
+  margin: 26px 0 0;
+  padding: 12px 16px;
+  width: 100%;
+  min-height: 50px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: white;
+  cursor: pointer;
+}
+.Auth .button-01.login-button:hover {
+  background: #541321;
+}
+.Auth .account {
+  max-width: none;
+  margin-top: 22px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.Auth .forget-password-text,
+.Auth .account-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+.Auth .account-link {
+  margin-inline-start: 4px;
+}
+.Auth a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.Auth :is(a, button, input[type="checkbox"]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  .Auth .login-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .Auth .login-banner {
+    display: none;
+  }
+  .Auth .login-information {
+    padding: 90px 22px 40px;
+  }
+  .Auth .auth-head {
+    inset: 22px 22px auto;
+  }
+  .Auth .login-block {
+    margin-bottom: 16px;
+  }
+}

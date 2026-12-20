@@ -1,0 +1,73 @@
+.NotFound,
+.NotFound .utility-page-wrap {
+  min-height: 100svh;
+}
+
+.NotFound .utility-page-wrap {
+  height: auto;
+  max-height: none;
+  padding-block: 64px;
+  box-sizing: border-box;
+}
+
+.NotFound .utility-page-content.error {
+  gap: 40px;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 556px;
+  margin-inline: auto;
+}
+
+.NotFound .error-image {
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+}
+
+.NotFound .error-text {
+  margin: 0;
+  color: var(--101010, #101010);
+  text-align: center;
+  font: inherit;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 32px;
+  text-wrap: balance;
+}
+
+.NotFound .button-01.v-2.back {
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-inline: 100px;
+}
+
+@media (max-width: 767px) {
+  .NotFound .utility-page-content.error {
+    gap: 20px;
+  }
+
+  .NotFound .error-image {
+    max-width: 360px;
+  }
+
+  .NotFound .error-text {
+    font-size: 18px;
+    line-height: 26px;
+  }
+}
+
+@media (max-width: 479px) {
+  .NotFound .button-01.v-2.back {
+    padding-inline: min(60px, 16vw);
+  }
+
+  .NotFound .error-image {
+    max-width: 300px;
+  }
+
+  .NotFound .error-text {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
