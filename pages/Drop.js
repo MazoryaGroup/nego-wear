@@ -17,6 +17,12 @@ const limited = [
   shade,
   image: `/assets/nego/drop-${i}.webp`,
   id: "limited-" + i,
+  stock: [
+    [2, 4, 1, 0, 2],
+    [0, 2, 4, 1, 0],
+    [1, 0, 3, 2, 1],
+    [3, 1, 0, 2, 0],
+  ][i],
   reviews: [41, 32, 14, 25][i],
   date: 4 - i,
 }));

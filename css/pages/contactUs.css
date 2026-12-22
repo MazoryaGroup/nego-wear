@@ -1,28 +1,16 @@
-@font-face {
-  font-family: "Bodoni Moda";
-  src: url("/fonts/bodoni-moda-latin-standard-normal.woff2") format("woff2");
-  font-weight: 400 900;
-  font-display: swap;
+.ContactUs .ct {
+  display: block;
+  color: #111;
+  background: #fff;
+  font: 400 16px/1.65 var(--font-body);
+  --ct-red: #c60023;
 }
-.ContactUs {
-  min-height: 100svh;
-  --contact-accent: #701c2d;
-  --contact-ink: #111;
-}
-.ContactUs :is(.contact-section, .contact-information-section) {
+.ct .ct-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: 100%;
-  color: var(--contact-ink);
+  min-height: min(65vw, calc(100svh - 119px), 920px);
 }
-.ContactUs .contact-section {
-  min-height: clamp(650px, 95svh, 980px);
-}
-.ContactUs .contact-information-section {
-  background: #f7f5f2;
-  min-height: clamp(440px, 47vw, 780px);
-}
-.ContactUs .contact-banner {
+.ct .ct-pair > img {
   display: block;
   width: 100%;
   height: 100%;
@@ -30,146 +18,256 @@
   object-fit: cover;
   contain: size;
 }
-.ContactUs :is(.contact-information, .contact-information-details) {
+.ct-pane {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: clamp(38px, 4vw, 86px) 5vw;
+}
+.ct-pane > div {
+  width: min(100%, 480px);
+  min-width: 0;
+}
+.ct .ct-pane :is(h1, h2) {
+  font: 400 clamp(44px, 4.4vw, 76px)/1.2 var(--font-serif);
+  letter-spacing: -0.04em;
+  margin: 0;
+  color: #111;
+}
+html[lang="fa"] body .ct .ct-pane :is(h1, h2) {
+  font: 500 clamp(36px, 3.8vw, 64px)/1.4 var(--font-fa);
+}
+.ct .ct-pane :is(h1, h2)::before {
+  content: "";
+  display: block;
+  width: 38px;
+  height: 2px;
+  background: var(--ct-red);
+  margin-bottom: 18px;
+}
+.ct-pane p {
+  color: #555;
+  margin: 12px 0 0;
+  line-height: 1.75;
+  font-size: 16px;
+}
+.ct form {
+  display: grid;
+  gap: 20px;
+  margin: 32px 0 0;
+}
+.ct-field label {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  margin: 0;
+}
+.ct-field label span,
+.ct-field small {
+  color: var(--ct-red);
+}
+.ct-field small:not(:empty) {
+  display: block;
+  font-size: 13px;
+  margin-top: 5px;
+}
+.ct-field :is(input, textarea, select) {
+  display: block;
+  color: #111;
+  font: 400 16px/1.6 var(--font-body);
+  width: 100%;
+  padding: 8px 0;
+  min-height: 44px;
+  background: white;
+  border: 0;
+  border-bottom: 1px solid #ccc;
+  border-radius: 0;
+}
+.ct-field textarea {
+  resize: vertical;
+  min-height: 92px;
+}
+.ct-field :is(input, textarea)::placeholder,
+.ct-field select:invalid {
+  color: #777;
+}
+.ct-field select option {
+  color: #111;
+}
+.ct-field :is(input, textarea, select):is(:focus, [aria-invalid="true"]) {
+  outline: none;
+  border-bottom: 2px solid var(--ct-red);
+  padding-bottom: 7px;
+}
+.ct button {
+  background: #111;
+  color: white;
+  border: 0;
+  cursor: pointer;
+  font: 400 16px var(--font-body);
+}
+.ct form button,
+.ct .ct-faq {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+.ct form button {
+  min-height: 54px;
+  padding: 0 22px;
+  margin-top: 4px;
+  transition: background 0.2s;
+}
+.ct form button:hover {
+  background: #aa0020;
+}
+.ct :is(button, a) span {
+  font: 400 22px Arial;
+}
+[dir="rtl"] .ct :is(button, a) span {
+  transform: scaleX(-1);
+}
+.ct :is(button, a):focus-visible {
+  outline: 2px solid var(--ct-red);
+  outline-offset: 3px;
+}
+.ct form p {
+  font-size: 14px;
+  margin: 0;
+}
+.ct form p:empty {
+  display: none;
+}
+.ct-ribbon {
+  display: flex;
+  direction: ltr;
+  overflow: hidden;
+  background: #101010;
+  color: #fff;
+}
+.ct-ribbon button {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-left: 1px solid #444;
+}
+.ct-track {
+  display: flex;
+  overflow: hidden;
+  flex: 1;
+}
+.ct-track > div {
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-width: 0;
-  padding: clamp(40px, 5vw, 86px) clamp(24px, 4vw, 86px);
+  justify-content: space-around;
+  min-width: 100%;
+  white-space: nowrap;
+  flex: none;
+  animation: ct-scroll 30s linear infinite;
 }
-.ContactUs .form-block-login {
-  display: block;
-  max-width: 420px;
+.ct-track span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5vw;
+  padding-inline: 3vw;
+  font-size: 15px;
 }
-.ContactUs .login-title,
-.ContactUs .reach-detail h2 {
-  color: var(--contact-ink);
-  margin: 0;
-  line-height: 1.25;
-  font-size: clamp(36px, 4vw, 62px);
+.ct-track span::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: #ed1533;
+  transform: rotate(45deg);
 }
-.ContactUs .login-title {
-  margin-bottom: 26px;
-  padding-bottom: 18px;
-  border-color: #e5e5e5;
-}
-html[lang="en"] .ContactUs :is(.login-title, .reach-detail h2) {
-  font-family: "Bodoni Moda", Georgia, serif;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  font-optical-sizing: auto;
-}
-html[lang="fa"]
-  body
-  .ContactUs
-  .main-wrapper
-  :is(.login-title, .reach-detail h2) {
-  font-family: Morabba, Vazirmatn, sans-serif;
-  font-weight: 700;
-  line-height: 1.5;
-}
-.ContactUs .login-block.message {
-  margin-bottom: 32px;
-}
-.ContactUs .text-field-login {
-  border-color: #e5e5e5;
-  transition: border-color 0.2s;
-}
-.ContactUs .text-field-login:focus {
-  border-color: var(--contact-accent);
-  outline: 1px solid var(--contact-accent);
-}
-.ContactUs .text-field-login.text-area {
-  height: 140px;
-  min-height: 100px;
-  resize: vertical;
-}
-.ContactUs .text-field-login[type="email"] {
-  text-align: left;
-}
-.ContactUs .button-01.login-button {
-  background: var(--contact-accent);
-  border: 1px solid var(--contact-accent);
-  color: white;
-  min-height: 48px;
-}
-.ContactUs .button-01.login-button:hover {
-  background: #541321;
-  border-color: #541321;
-}
-.ContactUs .marquee-section {
-  background: var(--contact-accent);
-}
-.ContactUs .marquee-section:is(:hover, :focus-within) .marquee-wrap {
+.ct-track:is(:hover, .ct-paused) > div {
   animation-play-state: paused;
 }
-.ContactUs .reach-detail {
-  width: 100%;
-  max-width: 470px;
-  display: grid;
-  gap: 32px;
+@keyframes ct-scroll {
+  to {
+    transform: translateX(-100%);
+  }
 }
-.ContactUs .contact-info-grid {
+.ct .ct-info {
+  background: #f6f5f3;
+  min-height: clamp(420px, 35vw, 640px);
+}
+.ct dl {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 26px 20px;
+  gap: 26px 18px;
+  margin: 32px 0;
+}
+.ct dt {
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.ct dd {
   margin: 0;
-}
-.ContactUs .info-detail {
-  min-width: 0;
-  display: grid;
-  align-content: start;
-  gap: 6px;
-}
-.ContactUs .info-detail dd {
-  margin: 0;
-}
-.ContactUs .location-text {
-  font-weight: 600;
-}
-.ContactUs .contact-address {
-  color: #606060;
-  text-decoration: none;
+  color: #555;
+  font-size: 15px;
   overflow-wrap: anywhere;
-  line-height: 1.7;
 }
-.ContactUs .contact-address.phone {
+.ct dd a {
   display: inline-block;
   max-width: 100%;
-  transition: color 0.25s;
 }
-.ContactUs .contact-address.phone:is(:hover, :focus-visible) {
-  color: var(--contact-accent);
+.ct a {
+  color: inherit;
+  text-decoration: none;
+}
+.ct a:hover {
+  color: var(--ct-red);
   text-decoration: underline;
+  text-underline-offset: 4px;
 }
-@media (min-width: 768px) and (max-width: 960px) {
-  .ContactUs .contact-info-grid {
+.ct .ct-faq {
+  border-top: 1px solid #ccc;
+  padding-top: 20px;
+}
+@media (max-width: 1020px) {
+  .ct .ct-pair,
+  .ct .ct-pair:not(.ct-info) {
     grid-template-columns: 1fr;
-    gap: 16px;
-  }
-}
-@media (max-width: 767px) {
-  .ContactUs :is(.contact-section, .contact-information-section) {
-    grid-template-columns: minmax(0, 1fr);
     min-height: 0;
   }
-  .ContactUs .contact-banner {
-    height: clamp(205px, 65vw, 390px);
-    object-position: center 36%;
+  .ct .ct-pair > img {
+    height: clamp(175px, 50vw, 330px);
+    object-position: 50% 35%;
   }
-  .ContactUs :is(.contact-information, .contact-information-details) {
-    padding: 40px 20px 56px;
+  .ct .ct-info > img {
+    object-position: center;
   }
-  .ContactUs .reach-detail {
-    gap: 24px;
+  .ct .ct-pane {
+    padding: 42px 6vw;
   }
-  .ContactUs .text-field-login {
-    font-size: 16px;
+  .ct dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ct form {
+    gap: 16px;
+    margin-top: 26px;
   }
 }
 @media (max-width: 480px) {
-  .ContactUs .contact-info-grid {
+  .ct dl {
     grid-template-columns: 1fr;
     gap: 18px;
+  }
+  .ct-track span {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-ribbon button,
+  .ct-track [aria-hidden="true"] {
+    display: none;
+  }
+  .ct-track > div {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 8px;
+    padding: 12px 0;
   }
 }

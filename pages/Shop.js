@@ -1,3 +1,8 @@
+import ProductDetails, {
+  sizeOptions,
+  available,
+  defaultSize,
+} from "./productDetails.js";
 import "../css/pages/shop.css";
 import { s, persist, escape } from "../studio/state.js";
 import { eventTime, isDropPreview } from "../components/Header.js";
@@ -27,7 +32,7 @@ const samples = [
 }));
 
 const models = ["tee", "hoodie", "crew"];
-const sizes = ["S", "M", "L", "XL", "XXL"];
+
 const norm = (s) =>
   String(s)
     .normalize("NFKC")
@@ -55,6 +60,17 @@ export default function Shop(t, items = samples) {
 export function collection(t, items, number) {
   const drop = !!number;
   const query = new URLSearchParams(location.hash.split("?")[1]);
+  const detailUrl = (id) => {
+    const params = new URLSearchParams(query);
+    params.delete("size");
+    params.delete("qty");
+    if (id) params.set("product", id);
+    else params.delete("product");
+    return (drop ? "#/drop" : "#/shop") + (params.size ? "?" + params : "");
+  };
+  if (query.has("product")) {
+    return ProductDetails(t, items, query.get("product"), number, detailUrl);
+  }
   const category = models.includes(query.get("category"))
     ? query.get("category")
     : "";
@@ -124,7 +140,7 @@ export function collection(t, items, number) {
    .slice((page - 1) * 8, page * 8)
    .map(
      (p) =>
-       `<button class="ns-item" type="button" aria-haspopup="dialog" data-item="${escape(JSON.stringify(p))}"><span class="ns-frame"><img src="${escape(p.image)}" alt=""><span aria-hidden="true">+</span></span><span>${escape(p[lang()])}</span><bdi>${price(p.price)}</bdi></button>`,
+       `<article class="pd-card"><a class="ns-item" href="${escape(detailUrl(p.id))}"><span class="ns-frame"><img src="${escape(p.image)}" alt=""></span><span>${escape(p[lang()])}</span><bdi>${price(p.price)}</bdi></a><button type="button" class="ns-quick" aria-label="${word("انتخاب سریع", "Quick view")} ${escape(p[lang()])}" aria-haspopup="dialog" data-item="${escape(JSON.stringify(p))}">+</button></article>`,
    )
    .join("")}</div>
  ${rows.length ? "" : `<p class="ns-empty">${t("no_items_found_69")} <a href="${url({ category: "", q: "" })}">${t("see_all_products_453")}</a></p>`}
@@ -132,7 +148,8 @@ export function collection(t, items, number) {
  </div>
  <dialog aria-labelledby="ns-name"><div class="ns-modal"><button data-close aria-label="${word("بستن", "Close")}">×</button><img alt=""><div>
  <h2 id="ns-name"></h2><p data-shade></p><bdi data-cost></bdi>
- <fieldset><legend>${word("سایز", "Size")}</legend><div dir="ltr">${sizes.map((x, i) => `<label><input type="radio" name="ns-size" value="${i}" ${i === 1 ? "checked" : ""}><span>${x}</span></label>`).join("")}</div></fieldset>
+ <div data-options></div>
+ <a class="ns-full" data-full>${word("جزئیات و راهنمای سایز", "View details & size guide")} ↗</a>
  <div class="ns-buy"><div dir="ltr"><button data-step="-1" aria-label="−">−</button><output></output><button data-step="1" aria-label="+">+</button></div><button data-add>${t("add_to_cart_443")}</button></div>
  <p role="status"></p><a data-cart hidden href="#/dashboard/cart">${t("your_cart_62")}${arrow}</a>
  </div></div></dialog>
@@ -145,30 +162,93 @@ class Store extends HTMLElement {
       dialog = get("dialog");
     const check = () => {
       if (drop && !access().allowed) {
-        dialog.close();
+        dialog?.close();
         location.reload();
         return false;
       }
       return true;
     };
     if (drop) this.timer = setInterval(check, 1000);
-    get("select").onchange = (e) => {
-      location.hash = link(drop, {
-        ...Object.fromEntries(new URLSearchParams(location.hash.split("?")[1])),
-        page: 1,
-        sort: e.target.value,
-      });
+    if (get("select"))
+      get("select").onchange = (e) => {
+        location.hash = link(drop, {
+          ...Object.fromEntries(
+            new URLSearchParams(location.hash.split("?")[1]),
+          ),
+          page: 1,
+          sort: e.target.value,
+        });
+      };
+    let item = this.dataset.product ? JSON.parse(this.dataset.product) : null,
+      qty = 1;
+    const fullLink = () => {
+      if (!get("[data-full]")) return;
+      const params = new URLSearchParams(location.hash.split("?")[1]);
+      params.set("product", item.id);
+      if (get("input:checked")) params.set("size", get("input:checked").value);
+      params.set("qty", qty);
+      get("[data-full]").href = (drop ? "#/drop?" : "#/shop?") + params;
     };
-    let item, qty;
     const sync = () => {
+      const size = Number(get("input:checked")?.value);
+      const remaining = (index) =>
+        Math.max(
+          0,
+          available(item, index) -
+            s.cart
+              .filter((i) => i.stock?.id === item.id && i.size === index)
+              .reduce((a, i) => a + i.qty, 0),
+        );
+      this.querySelectorAll('input[name="ns-size"]').forEach((radio) => {
+        radio.disabled = !remaining(Number(radio.value));
+      });
+      const left = remaining(size);
+      qty = Math.max(1, Math.min(qty, left));
+      get('[data-step="-1"]').disabled = qty <= 1;
+      get('[data-step="1"]').disabled = qty >= left;
+      this.querySelectorAll("[data-add]").forEach((b) => (b.disabled = !left));
+      const note = get("[data-left]");
+      if (note)
+        note.textContent = left
+          ? word(
+              left.toLocaleString("fa") + " عدد قابل سفارش",
+              left + " available",
+            )
+          : word("ناموجود یا در سبد خرید", "Sold out or already in bag");
+      fullLink();
+      if (this.dataset.product && Number.isInteger(size)) {
+        const url = new URL(location.href);
+        const [path, query] = url.hash.split("?");
+        const params = new URLSearchParams(query);
+        if (params.get("product") === item.id) {
+          params.set("size", size);
+          params.set("qty", qty);
+          history.replaceState(history.state, "", path + "?" + params);
+        }
+      }
       get("output").textContent = qty.toLocaleString(lang());
       get("[data-cost]").textContent = price(item.price * qty);
     };
+    if (item) {
+      qty =
+        parseInt(
+          new URLSearchParams(location.hash.split("?")[1]).get("qty"),
+          10,
+        ) || 1;
+      sync();
+    }
+    this.addEventListener("change", (e) => {
+      if (e.target.name === "ns-size") {
+        qty = 1;
+        sync();
+        get("[role=status]").textContent = "";
+      }
+    });
     this.onclick = async (e) => {
       if (!check()) return;
       const el = e.target.closest("button");
       if (e.target === dialog || el?.hasAttribute("data-close"))
-        return dialog.close();
+        return dialog?.close();
       if (!el) return;
       if (el.dataset.item) {
         item = JSON.parse(el.dataset.item);
@@ -178,18 +258,23 @@ class Store extends HTMLElement {
         get("[data-shade]").textContent = word(item.color, item.shade);
         get("[role=status]").textContent = "";
         get("[data-cart]").hidden = true;
-        get('input[value="1"]').checked = true;
+        get("[data-options]").innerHTML = sizeOptions(item, defaultSize(item));
         sync();
         dialog.showModal();
       } else if (el.dataset.step) {
         qty = Math.max(1, Math.min(99, qty + Number(el.dataset.step)));
         sync();
       } else if (el.hasAttribute("data-add")) {
-        const size = Number(get("input:checked").value);
+        const size = Number(get("input:checked")?.value);
+        if (!available(item, size)) return;
         const cart = s.cart.map((i) => ({ ...i }));
         const row = cart.find(
           (i) => i.stock?.id === item.id && i.size === size,
         );
+        if ((row?.qty || 0) + qty > available(item, size)) {
+          sync();
+          return;
+        }
         if (row) row.qty = Math.min(99, row.qty + qty);
         else
           cart.push({
@@ -218,6 +303,8 @@ class Store extends HTMLElement {
             "Added to your bag.",
           );
           get("[data-cart]").hidden = false;
+          if (el.hasAttribute("data-buy"))
+            location.hash = "/dashboard/checkout";
         } catch {
           get("[role=status]").textContent = word(
             "ذخیره نشد. برای پیش‌نمایش از نسخهٔ محلی استفاده کن.",
@@ -225,6 +312,7 @@ class Store extends HTMLElement {
           );
         } finally {
           el.disabled = false;
+          sync();
         }
       }
     };

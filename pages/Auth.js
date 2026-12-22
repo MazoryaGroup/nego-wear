@@ -1,3 +1,5 @@
+import "../css/auth.css";
+
 const modes = {
   "/login": ["Login", "login_482", "login_now_488"],
   "/sign-up": ["SignUp", "sign_up_51", "sign_up_51"],
@@ -10,7 +12,7 @@ function field(t, id, label, placeholder, type, autocomplete) {
    <label for="${id}" class="text-small field-label-login">${t(label)}</label>
    <div class="auth-input">
      <input class="text-field-login w-input" maxlength="256" id="${id}" name="${id}"
-       type="${type}" autocomplete="${autocomplete}" placeholder="${secret ? "••••••••" : t(placeholder)}"
+       type="${type}" autocorrect="off" autocomplete="${autocomplete}" placeholder="${secret ? "••••••••" : type === "email" ? "name@example.com" : t(placeholder)}"
        ${type === "email" ? 'dir="ltr" spellcheck="false" autocapitalize="none"' : ""}
        aria-describedby="${id}-error" required>
      ${
@@ -23,7 +25,7 @@ function field(t, id, label, placeholder, type, autocomplete) {
          : ""
      }
    </div>
-   <span id="${id}-error" class="auth-error"></span>
+   <span id="${id}-error" class="auth-error" aria-live="polite"></span>
  </div>`;
 }
 
@@ -34,7 +36,7 @@ function checks(t, register) {
     <span>${t(register ? "agree_with_our_privacy_policy_581" : "remember_me_486")}</span>
    </label>
    ${register ? "" : '<a class="forget-password-text" href="#/forgot-password">' + t("forgot_password_487") + "</a>"}
- </div><span class="auth-error" id="checkbox-error"></span>`;
+ </div><span class="auth-error" aria-live="polite" id="checkbox-error"></span>`;
 }
 
 export default function Auth(t) {
@@ -42,6 +44,11 @@ export default function Auth(t) {
     modes[location.hash.slice(1).split("?")[0]] || modes["/login"];
   const register = mode === "SignUp",
     forgot = mode === "ForgotPassword";
+  const fa = document.documentElement.lang === "fa";
+  const help = forgot ? t("auth_forgot_help") : register
+    ? (fa ? "برای ذخیرهٔ طرح‌ها و پیگیری سفارش‌ها حساب بساز." : "Create an account to save designs and track orders.")
+    : (fa ? "برای دیدن طرح‌ها و سفارش‌هات وارد شو." : "Sign in to see your designs and orders.");
+  const demo = import.meta.env.DEV && mode === "Login";
   const messages = [
     "auth_required",
     "auth_consent",
@@ -54,7 +61,7 @@ export default function Auth(t) {
   <div class="page-wrapper">
    <div class="main-wrapper">
     <section class="login-section ${register ? "sign-up" : ""}" aria-labelledby="auth-heading">
-     <img src="/assets/6894976d2dc3bfec07bf3d1d_Group-123-1-.avif" alt="" class="login-banner" fetchpriority="high">
+     <img src="/assets/nego/category-${register ? 0 : forgot ? 2 : 1}.webp" alt="" class="login-banner" fetchpriority="high">
      <div class="login-information">
       <div class="auth-head">
        <a href="#/" class="wordmark" dir="ltr">NEGO WEAR</a>
@@ -62,7 +69,7 @@ export default function Auth(t) {
       </div>
       <nego-auth class="form-block-login w-form" ${messages.map((key) => `data-${key.slice(5)}="${t(key)}"`).join(" ")}>
        <h1 class="login-title" id="auth-heading">${t(title)}</h1>
-       ${forgot ? `<p class="auth-help">${t("auth_forgot_help")}</p>` : ""}
+       <p class="auth-help">${help}</p>
        <form method="post" class="login-form" aria-labelledby="auth-heading" novalidate>
         ${forgot ? "" : field(t, "Username", register ? "username_579" : "username_or_email_483", "username_484", "text", "username")}
         ${register || forgot ? field(t, "Email", "email_404", "email_130", "email", "email") : ""}
@@ -76,6 +83,7 @@ export default function Auth(t) {
         ${forgot ? "" : t(register ? "already_have_an_account_582" : "don_t_have_an_account_have_yet_489")}
         <a class="account-link" href="${forgot || register ? "#/login" : "#/sign-up"}">${t(forgot ? "auth_back" : register ? "log_in_583" : "sign_up_490")}</a>
        </div>
+      ${demo ? `<a class="auth-demo" href="#/dashboard">${fa ? "مشاهدهٔ داشبورد بدون رمز" : "Preview dashboard without a password"}</a>` : ""}
       </nego-auth>
      </div>
     </section>
@@ -99,7 +107,7 @@ class AuthForm extends HTMLElement {
           input.type === "checkbox"
             ? this.dataset.consent
             : this.dataset.required;
-      else if (input.id === "Username" && !input.value.trim())
+      else if (input.type !== "checkbox" && !input.value.trim())
         message = this.dataset.required;
       else if (input.validity.typeMismatch) message = this.dataset.email;
       else if (
@@ -149,7 +157,11 @@ class AuthForm extends HTMLElement {
           form.querySelectorAll("input[required]"),
         ).filter((input) => !validate(input));
         status.hidden = invalid.length > 0;
-        if (invalid.length) invalid[0].focus();
+        if (invalid.length) return invalid[0].focus();
+        if (import.meta.env.DEV && !this.closest(".ForgotPassword")) {
+          form.reset();
+          location.hash = "/dashboard";
+        }
       },
       { capture: true, signal },
     );

@@ -1,226 +1,180 @@
-import { products, variants, productCard } from "../code/catalog.js";
-const measurements = [
-  ["size_511", "m_512", "l_513", "xl_514", "xxl_515"],
-  ["chest_in_516", "38_40_517", "40_42_518", "42_44_519", "44_46_520"],
+import "../css/pages/productDetails.css";
+import { escape } from "../studio/state.js";
+const sizes = ["S", "M", "L", "XL", "XXL"];
+const fa = () => document.documentElement.lang === "fa";
+const l = (a, b) => (fa() ? a : b);
+const num = (n) => n.toLocaleString(fa() ? "fa" : "en");
+const chart = [
   [
-    "shoulder_in_521",
-    "17_5_18_522",
-    "18_18_5_523",
-    "18_5_19_524",
-    "19_19_5_525",
-  ],
-  ["sleeve_length_in_526", "25_5_527", "26_528", "26_5_529", "27_530"],
-  ["jacket_length_in_531", "26_5_529", "27_530", "27_5_532", "28_533"],
-];
-const reviews = [
-  [
-    "27_7_2025_569",
-    "perfect_fit_quality_553",
-    "i_ordered_a_cotton_t_shirt_and_it_fi_554",
-    "meera_patel_555",
+    [51, 54, 57, 60, 63],
+    [68, 70, 72, 74, 76],
+    [21, 22, 23, 24, 25],
   ],
   [
-    "27_7_2025_569",
-    "stylish_and_affordable_556",
-    "bought_a_floral_women_s_dress_and_i__557",
-    "anjali_nair_558",
+    [55, 58, 61, 64, 67],
+    [66, 68, 70, 72, 74],
+    [59, 60, 61, 62, 63],
   ],
   [
-    "27_7_2025_569",
-    "great_experience_overall_559",
-    "this_was_my_first_time_shopping_from_560",
-    "rohan_iyer_561",
-  ],
-  [
-    "27_7_2025_569",
-    "elegant_and_comfortable_562",
-    "got_a_beautiful_dress_from_the_women_563",
-    "divya_rao_564",
-  ],
-  [
-    "27_7_2025_569",
-    "perfect_blend_of_east_and_west_565",
-    "i_love_how_this_store_mixes_indian_a_566",
-    "aarav_kapoo_567",
+    [54, 57, 60, 63, 66],
+    [65, 67, 69, 71, 73],
+    [57, 58, 59, 60, 61],
   ],
 ];
-function options(p, type, t) {
-  const values = p[type];
-  if (!values?.length) return "";
-  const [label, , ...choices] = variants[type];
-  return `<fieldset class="option-product-single _01">
-  <legend class="color-text">${t(label)}</legend>
-  <div class="pd-choices">
-   ${values
-     .map(
-       (value, i) => `<label class="pd-choice">
-    <input type="radio" name="${type}" value="${value}" ${i === 0 ? "checked" : ""} required>
-    <span>${t(choices[i])}</span>
-   </label>`,
-     )
-     .join("")}
-  </div>
- </fieldset>`;
+const images = { "item-0": "crane", "item-1": "tiger", "limited-0": "dragon" };
+const tones = {
+  Black: "#161616",
+  Grey: "#999",
+  Ivory: "#eee9dd",
+  Olive: "#555742",
+  Burgundy: "#60232c",
+  Charcoal: "#424141",
+  White: "#fff",
+  Red: "#ae1722",
+};
+export const available = (p, i) =>
+  Number.isInteger(i) && i >= 0 && i < sizes.length
+    ? Number((p.stock ?? [5, 8, 7, 5, 3])[i] ?? 0)
+    : 0;
+export function defaultSize(p) {
+  const raw = new URLSearchParams(location.hash.split("?")[1]).get("size");
+  const index = raw === null ? 1 : Number(raw);
+  return available(p, index)
+    ? index
+    : sizes.findIndex((_, i) => available(p, i) > 0);
 }
-
-function sizeChart(t) {
-  const [head, ...rows] = measurements;
-  return `<div class="pd-scroll" tabindex="0" role="region" aria-label="${t("fit_sizing_507")}">
- <table class="pd-table">
-  <thead><tr>${head.map((key) => `<th scope="col">${t(key)}</th>`).join("")}</tr></thead>
-  <tbody>${rows
-    .map(
-      ([title, ...cells]) => `<tr>
-   <th scope="row">${t(title)}</th>
-   ${cells.map((key) => `<td dir="ltr">${t(key)}</td>`).join("")}
-  </tr>`,
-    )
-    .join("")}</tbody>
- </table></div>`;
+export function sizeOptions(p, selected) {
+  return `<fieldset class="np-sizes"><legend>${l("سایز", "Size")}</legend>
+ <div dir="ltr">${sizes.map((s, i) => `<label><input type="radio" name="ns-size" value="${i}" ${i === selected ? "checked" : ""} ${available(p, i) ? "" : "disabled"}><span>${s}</span></label>`).join("")}</div></fieldset><small data-left aria-live="polite"></small>`;
 }
-function information(p, t) {
-  const jacket = p.slug.includes("jacket");
-  const bag = p.slug.includes("bag");
-  const summary = bag
-    ? t("a_timeless_carryall_designed_for_eve_470")
-    : jacket
-      ? t("elevate_your_outerwear_with_our_esse_506").split(/(?<=\.)\s/)[0]
-      : t({ men: "men_572", women: "women_573", kids: "kids_574" }[p.category]);
-  const description = jacket
-    ? `
-                      <p>${t("elevate_your_outerwear_with_our_esse_506")}</p>
-                      <h3>${t("fit_sizing_507")}</h3>
-                      <ul role="list">
-                        <li>${t("classic_fit_tailored_but_not_tight_508")}</li>
-                        <li>${t("model_is_6_1_and_wears_a_size_m_509")}</li>
-                        <li>${t("available_in_sizes_m_xxl_510")}</li></ul>`
-    : `<h3>${t(p.name)}</h3><p>${summary}</p>${p.sizes ? `<p>${t("available_in_sizes_m_xxl_510")}</p>` : ""}`;
-  const more = jacket
-    ? `
-                    <h2>${t("details_features_534")}</h2>
-                    <ul role="list">
-                      <li>${t("100_genuine_lambskin_leather_535")}</li>
-                      <li>${t("soft_satin_lining_for_added_comfort_536")}</li>
-                      <li>${t("silver_tone_hardware_with_ykk_zipper_537")}</li>
-                      <li>${t("two_side_pockets_two_interior_pocket_538")}</li>
-                      <li>${t("snap_button_collar_and_cuffs_539")}</li>
-                      <li>${t("ethically_made_in_bangladesh_540")}</li></ul>
-                    
-                    <p>${t("every_jacket_is_hand_finished_by_ski_541")}</p>
-                    <h3>${t("shipping_returns_542")}</h3>
-                    <ul role="list">
-                      <li>${t("free_worldwide_shipping_on_over_200__543")}</li>
-                      <li>${t("15_day_hassle_free_returns_544")}</li>
-                      <li>${t("delivered_in_a_premium_dust_bag_box_545")}</li></ul>
-                    <h3>${t("care_instructions_546")}</h3>
-                    <p>${t("use_a_leather_conditioner_every_6_mo_547")}</p>`
-    : `<h2>${t("shipping_returns_542")}</h2><ul>
-  <li>${t("free_worldwide_shipping_on_over_200__543")}</li>
-  <li>${t("15_day_hassle_free_returns_544")}</li></ul>`;
-  return {
-    summary,
-    description: `<div class="product-description-items"><div class="product-description w-richtext">${description}</div>${jacket ? sizeChart(t) : ""}</div>`,
-    more: `<div class="additional-details w-richtext">${more}</div>`,
-  };
-}
-
-function stars() {
-  return `<div class="collection-list-star" aria-hidden="true">${'<img class="icon-star" src="/assets/6886527731a371dd91e519b6_star.svg" alt="">'.repeat(5)}</div>`;
-}
-function reviewPanel(t) {
-  return `<div class="review-top-box">
-  <div class="review-1-card"><div class="review-flex">${t("4_9_stars_548")} · ${t("34_reviews_549")}</div>${stars()}</div>
-  <div class="review-1-card">${t("96_recommended_550")}<img class="icon-star" src="/assets/688653a74556601bce9be84d_Frame.svg" alt=""></div>
- </div>
- <div class="all-reviews-block">
-  <div class="review-button"><a href="#/login">${t("write_a_review_551")}</a></div>
-  <div class="review-items-block">${reviews
-    .map(
-      ([date, title, text, author]) => `
-   <article class="review-item-block">
-    <div class="review">${stars()}<span dir="ltr">${t(date)}</span></div>
-    <div class="review-detail w-richtext"><h3>${t(title)}</h3><p>${t(text)}</p><h4>${t(author)}</h4></div>
-   </article>`,
-    )
-    .join("")}
-  </div>
- </div>`;
-}
-function tabs(info, t) {
-  const panels = [
-    ["description_503", info.description],
-    ["additional_information_504", info.more],
-    ["reviews_505", reviewPanel(t)],
+function guide(p) {
+  const columns = [
+    l("عرض سینه", "Chest width"),
+    l("قد لباس", "Length"),
+    l("آستین", "Sleeve"),
   ];
-  return `<div class="product-tabs w-tabs">
-  <div class="product-tabs-menu w-tab-menu">
-   ${panels.map(([key], i) => `<button type="button" class="tab-link-product w-tab-link" id="pd-tab-${i}" aria-controls="pd-panel-${i}">${t(key)}</button>`).join("")}
-  </div>
-  <div class="w-tab-content">
-   ${panels.map(([, html], i) => `<section class="product-tab-pane w-tab-pane" id="pd-panel-${i}" aria-labelledby="pd-tab-${i}">${html}</section>`).join("")}
-  </div>
- </div>`;
+  const values = p.measurements ?? chart[p.model];
+  return `<dialog class="np-guide" aria-labelledby="np-guide-heading"><div>
+ <button type="button" data-close aria-label="${l("بستن", "Close")}">×</button>
+ <h2 id="np-guide-heading">${l("راهنمای سایز", "Size guide")}</h2>
+ <p>${l("یک لباس مشابه رو روی سطح صاف پهن کن. عرض سینه رو از زیر یک بغل تا زیر بغل دیگه و قد لباس رو از سرشانه تا لبهٔ پایین بگیر.", "Lay a similar garment flat. Measure across the chest from armpit to armpit and from the shoulder to the bottom hem.")}</p>
+ <table><caption>${l("اندازه‌های نمونه به سانتی‌متر", "Sample measurements in cm")}</caption><thead><tr><th>${l("سایز", "Size")}</th>${columns.map((c) => `<th>${c}</th>`).join("")}</tr></thead>
+ <tbody>${sizes.map((s, i) => `<tr data-row="${i}"><th scope="row">${s}</th>${values.map((row) => `<td>${num(row[i])}</td>`).join("")}</tr>`).join("")}</tbody></table>
+ </div></dialog>`;
 }
-export default function ProductDetails(t) {
-  const slug = location.hash.slice(1).split("?")[0].split("/").pop();
-  const p = products.find((item) => item.slug === slug);
+function gallery(p, title) {
+  const photos = [{ src: p.image, pos: "center", scale: 1 }];
+  if (images[p.id])
+    photos.push({
+      src: "/assets/nego/" + images[p.id] + ".webp",
+      pos: "82% center",
+      scale: 1,
+    });
+  photos.push({ src: p.image, pos: "center", scale: 2 });
+  return `<div class="np-gallery"><button type="button" class="np-main" aria-label="${l("بزرگ‌نمایی", "Zoom")}" aria-pressed="false"><img src="${escape(p.image)}" alt="${title}" fetchpriority="high"><span aria-hidden="true">＋</span></button>
+ <div class="np-thumbs">${photos.map(({ src, pos, scale }, i) => `<button aria-label="${l("تصویر", "Photo")} ${num(i + 1)}" aria-pressed="${!i}"><img src="${escape(src)}" alt="" style="object-position:${pos};transform:scale(${scale})"></button>`).join("")}</div></div>`;
+}
+export default function ProductDetails(t, items, id, drop, url) {
+  const p = items.find((row) => String(row.id) === id);
+  const back = escape(url()),
+    collection = drop ? "DROP " + escape(drop) : l("فروشگاه", "Shop");
   if (!p)
-    return `<div class="page NotFound"><slot data-part="Header"></slot><p>${t("no_items_found_69")}</p><a href="#/shop">${t("shop_48")}</a><slot data-part="Footer"></slot></div>`;
-  const info = information(p, t);
-  const related = products.filter((row) => row.slug !== slug).slice(0, 3);
-  return `<div class="page ProductDetails">
-  <div class="page-wrapper">
-   <div class="main-wrapper">
-    <slot data-part="Header"></slot>
-    <section class="products-details-section">
-     <div class="container">
-      <div class="wrapper products-details-wrapper">
-       <div class="collection-item-products">
-        <div class="product-left">
-         <img class="product-img" fetchpriority="high" src="${p.image}" alt="${t(p.name)}">
-         ${p.discount ? `<span class="sale">${t("sale_454")}</span>` : ""}
-        </div>
-        <div class="product-list">
-         <div class="exclusive-main-top">
-          <div class="exclusive-top">
-           <h1 class="exclusive-product-name">${t(p.name)}</h1>
-           <p class="exclusive-product-para">${info.summary}</p>
-          </div>
-          <div class="product-price-flex exclusive">
-           ${p.discount ? `<del class="discount-price single">${t(p.price)}</del><div class="product-line exclusive"></div>` : ""}
-           <div class="product-price">${t(p.discount ?? p.price)}</div>
-          </div>
-          <div class="review-main-flex">${stars()}<span class="review-numver">${t("34_reviews_549")}</span></div>
-         </div>
-         <div class="add-to-cart-product single">
-          <form class="w-commerce-commerceaddtocartform default-state-product" method="post" data-product="${slug}">
-           ${options(p, "colors", t)}${options(p, "sizes", t)}
-           <label for="pd-count" class="quantity-product">${t("quantity_442")}</label>
-           <input id="pd-count" class="w-commerce-commerceaddtocartquantityinput exclusive-quantity-1" type="number" inputmode="numeric" name="commerce-add-to-cart-quantity-input" min="1" step="1" value="1" required>
-           <div class="pd-actions">
-            <button type="submit" class="button-01 cart-button-1 _01">${t("add_to_cart_443")}</button>
-            <a href="#/checkout" class="button-01 cart-button-2">${t("buy_now_444")}</a>
-           </div>
-          </form>
-          <div hidden class="w-commerce-commerceaddtocartoutofstock">${t("this_product_is_out_of_stock_445")}</div>
-          <div hidden role="alert" class="w-commerce-commerceaddtocarterror">${t("product_is_not_available_in_this_qua_70")}</div>
-         </div>
-        </div>
-       </div>
-       ${tabs(info, t)}
-      </div>
-     </div>
-    </section>
-    <section class="related-products-section">
-     <div class="container">
-      <div class="wrapper related-products-wrapper">
-       <h2>${t("related_products_568")}</h2>
-       <div class="w-dyn-list"><div role="list" class="collection-list-shop w-dyn-items">${related.map((item) => productCard(item, t)).join("")}</div></div>
-      </div>
-     </div>
-    </section>
-    <slot data-part="Footer"></slot>
-   </div>
-  </div>
- </div>`;
+    return `<div class="page Shop"><slot data-part="Header"></slot><p class="ns-empty">${t("no_items_found_69")}<a href="${back}">${collection}</a></p><slot data-part="Footer"></slot></div>`;
+  const title = escape(l(p.fa, p.en)),
+    color = escape(l(p.color, p.shade));
+  const related = items
+    .filter((row) => row.id !== p.id)
+    .sort((a, b) => Number(b.model === p.model) - Number(a.model === p.model))
+    .slice(0, 3);
+  const reviews = p.comments ?? [
+    [
+      "رها",
+      "Raha",
+      "برای تن‌خور آزاد یک سایز بزرگ‌تر گرفتم.",
+      "I went up a size for a looser fit.",
+    ],
+    [
+      "آرین",
+      "Arin",
+      "جزئیات چاپ روی پارچه خیلی خوب دیده می‌شه.",
+      "The fine lines of the print look great on the fabric.",
+    ],
+  ];
+  const fit = [
+    l(
+      "تی‌شرت نخی با برش آزاد و یقهٔ گرد.",
+      "Relaxed cotton tee with a ribbed crew neck.",
+    ),
+    l(
+      "هودی با برش آزاد، سرشانهٔ افتاده و جیب کانگورویی.",
+      "Relaxed hoodie with dropped shoulders and a kangaroo pocket.",
+    ),
+    l(
+      "دورس یقه‌گرد با سرآستین و لبهٔ کش‌بافت.",
+      "Crewneck sweatshirt with ribbed cuffs and hem.",
+    ),
+  ][p.model];
+  return `<div class="page Shop ProductDetails"><div class="page-wrapper"><div class="main-wrapper"><slot data-part="Header"></slot>
+ <nego-store class="ns np" data-product="${escape(JSON.stringify(p))}" ${drop ? "data-limited" : ""}>
+ <nav class="np-crumb"><a href="#/">${t("home_45")}</a><span>/</span><a href="${back}"><bdi>${collection}</bdi></a><span>/</span>${title}</nav>
+ <nego-product>
+ <div class="np-grid">${gallery(p, title)}
+ <div class="np-info">
+ <small class="np-tag">${drop ? collection + " · " + l("نسخه محدود", "Limited edition") : t("nw_model" + p.model)}</small>
+ <h1>${title}</h1>
+ <div class="np-line"><bdi data-cost></bdi><button data-ratings><bdi>★★★★★</bdi> <u>${num(reviews.length)} ${l("دیدگاه", "reviews")}</u></button></div>
+ <p class="np-color"><i style="background:${tones[p.shade] || "#ccc"}"></i>${t("color_431")} · ${color}</p>
+ <div class="np-sizebox"><button data-guide>${l("راهنمای سایز", "Size guide")}</button>${sizeOptions(p, defaultSize(p))}</div>
+ <div class="ns-buy"><div dir="ltr"><button data-step="-1" aria-label="−">−</button><output></output><button data-step="1" aria-label="+">+</button></div><button data-add>${t("add_to_cart_443")}</button></div>
+ <button class="np-now" data-add data-buy>${t("buy_now_444")}</button>
+ <div class="np-message"><span role="status"></span> <a data-cart hidden href="#/dashboard/cart">${t("your_cart_62")}</a></div>
+ <details open><summary>${t("description_503")}</summary><p>${escape(fit)} ${l("طرح روی پشت لباس چاپ شده.", "The print is on the back.")}</p></details>
+ <details><summary>${l("شست‌وشو و نگهداری", "Care instructions")}</summary><p>${l("پشت‌ورو و با آب سرد بشور. اتو رو مستقیم روی چاپ نذار.", "Wash inside out in cold water. Do not iron over the print.")}</p></details>
+ <details><summary>${t("shipping_returns_542")}</summary><p><a href="#/faq">${l("شرایط ارسال و بازگشت", "Shipping and returns FAQ")}</a> · <a href="#/contact-us">${t("contact_12")}</a></p></details>
+ <details class="np-reviews"><summary>${t("reviews_505")} (${num(reviews.length)})</summary>${reviews.map(([a, b, c, d]) => `<p><strong>${escape(l(a, b))}</strong> · ★★★★★<br>${escape(l(c, d))}</p>`).join("")}<a href="#/login">${t("write_a_review_551")}</a></details>
+ </div></div>${guide(p)}</nego-product>
+ <section class="np-related"><h2>${t("related_products_568")}</h2><div>${related.map((r) => `<a href="${escape(url(r.id))}"><img src="${escape(r.image)}" loading="lazy" alt="">${escape(l(r.fa, r.en))}<bdi>${num(r.price)} ${t("nw_toman")}</bdi></a>`).join("")}</div></section>
+ </nego-store><slot data-part="Footer"></slot></div></div></div>`;
 }
+class ProductPanel extends HTMLElement {
+  connectedCallback() {
+    const get = (q) => this.querySelector(q),
+      main = get(".np-main"),
+      img = get(".np-main img");
+    const zoom = (value) => {
+      main.setAttribute("aria-pressed", String(value));
+      get(".np-main span").textContent = value ? "−" : "＋";
+    };
+    this.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b === main) zoom(main.getAttribute("aria-pressed") !== "true");
+      if (b.closest(".np-thumbs")) {
+        zoom(false);
+        const choice = b.querySelector("img");
+        img.src = choice.src;
+        img.style.cssText = choice.style.cssText;
+        this.querySelectorAll(".np-thumbs button").forEach((el) =>
+          el.setAttribute("aria-pressed", String(el === b)),
+        );
+      }
+      if (b.hasAttribute("data-guide")) {
+        this.querySelectorAll("[data-row]").forEach((row) =>
+          row.classList.toggle(
+            "selected",
+            row.dataset.row === get("input:checked")?.value,
+          ),
+        );
+        get("dialog").showModal();
+      }
+      if (b.hasAttribute("data-ratings")) {
+        const reviews = get(".np-reviews");
+        reviews.open = true;
+        reviews.scrollIntoView({ block: "center" });
+        reviews.querySelector("summary").focus({ preventScroll: true });
+      }
+    };
+  }
+}
+if (!customElements.get("nego-product"))
+  customElements.define("nego-product", ProductPanel);

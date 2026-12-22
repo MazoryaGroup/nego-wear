@@ -1,143 +1,229 @@
-@font-face {
-  font-family: "Bodoni Moda";
-  src: url("/fonts/bodoni-moda-latin-standard-normal.woff2") format("woff2");
-  font-weight: 400 900;
-  font-display: swap;
-}
 .OrderConfirmation {
-  min-height: 100svh;
-  --accent: #701c2d;
-  --rule: #e5e2dd;
-}
-.OrderConfirmation .checkout-form {
-  width: 100%;
-  min-height: 80svh;
-  padding: clamp(32px, 4vw, 70px) 0 clamp(54px, 7vw, 100px);
-  background: #f7f5f2;
+  display: block;
   color: #111;
+  --rule: #e4e3e1;
+  --red: #c60023;
+  font: 400 15px/1.7 var(--font-body);
+  overflow-wrap: anywhere;
 }
-.OrderConfirmation .checkout-form .container {
-  max-width: 1220px;
-  padding-inline: clamp(16px, 3vw, 42px);
-}
-.OrderConfirmation h1 {
-  font-size: clamp(36px, 4vw, 58px);
-  line-height: 1.35;
-  margin: 0 0 30px;
-}
-html[lang="en"] .OrderConfirmation h1 {
-  font-family: "Bodoni Moda", Georgia, serif;
-  font-weight: 500;
+.Dashboard .OrderConfirmation h1 {
+  font: 400 clamp(36px, 4vw, 60px)/1.22 var(--font-serif);
+  margin: 0 0 6px;
   letter-spacing: -0.03em;
 }
-html[lang="fa"] body .OrderConfirmation .checkout-form h1 {
-  font-family: Morabba, Vazirmatn, sans-serif;
-  font-weight: 700;
+html[dir="rtl"] .Dashboard .OrderConfirmation h1 {
+  font: 400 clamp(30px, 3vw, 48px)/1.5 var(--font-fa);
+  letter-spacing: normal;
 }
-.OrderConfirmation .oc-note {
-  color: var(--accent);
-  margin: 0 0 28px;
-  line-height: 1.75;
-}
-.OrderConfirmation :is(.oc-layout, .oc-pair, .oc-details) {
-  display: grid;
-  gap: 20px;
-  align-items: start;
-  min-width: 0;
-}
-.OrderConfirmation .oc-layout {
-  grid-template-columns: minmax(0, 1.65fr) minmax(295px, 1fr);
-  gap: clamp(20px, 3vw, 36px);
-}
-.OrderConfirmation .oc-panel {
-  background: white;
-  border: 1px solid var(--rule);
-  min-width: 0;
-  overflow-wrap: anywhere;
-  line-height: 1.75;
-}
-.OrderConfirmation .oc-panel h2 {
-  margin: 0;
-  padding: 18px 24px;
-  border-bottom: 1px solid var(--rule);
-  font-size: clamp(20px, 1.8vw, 26px);
-  font-weight: 500;
-  line-height: 1.45;
-}
-.OrderConfirmation .oc-body {
-  padding: 22px 24px;
-}
-.OrderConfirmation .oc-body :is(p, dl, dd) {
-  margin: 0;
-}
-.OrderConfirmation .oc-pair {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.OrderConfirmation :is(dt, .oc-item p) {
-  color: #625e59;
-  font-size: 14px;
-}
-.OrderConfirmation .oc-row {
+.OrderConfirmation header,
+.OrderConfirmation .oc-line,
+.OrderConfirmation h2 {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
 }
+.OrderConfirmation time,
+.OrderConfirmation dt,
+.OrderConfirmation small {
+  color: #626262;
+  font-size: 14px;
+}
+.Dashboard .OrderConfirmation button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #222;
+  border-radius: 0;
+  padding: 10px 18px;
+  font: inherit;
+}
+.OrderConfirmation .oc-note {
+  background: white;
+  border-inline-start: 2px solid var(--red);
+  margin: 24px 0 18px;
+  padding: 12px 20px;
+  color: #333;
+}
+.oc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(310px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.OrderConfirmation :is(aside, section) {
+  background: #fff;
+  border: 1px solid var(--rule);
+  padding: 24px;
+}
+.OrderConfirmation section + section {
+  margin-top: 20px;
+}
+.OrderConfirmation h2 {
+  font: 500 21px/1.6 var(--font-body);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--rule);
+  margin: 0;
+}
+.OrderConfirmation small {
+  font-weight: 400;
+  margin: 0;
+}
 .OrderConfirmation .oc-item {
   display: grid;
-  grid-template-columns: 82px 1fr auto;
+  grid-template-columns: 78px 1fr auto;
   align-items: center;
   gap: 18px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
 }
-.OrderConfirmation .oc-item img {
+.OrderConfirmation .oc-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.oc-item > img {
   width: 100%;
   aspect-ratio: 4/5;
-  object-fit: contain;
-  background: #f7f5f2;
+  object-fit: cover;
 }
-.OrderConfirmation .oc-item a {
-  color: inherit;
-  font-weight: 500;
-  text-decoration: none;
+.OrderConfirmation .oc-item .mock {
+  width: 100%;
 }
-.OrderConfirmation .oc-item a:hover {
-  text-decoration: underline;
+.OrderConfirmation h3 {
+  font: 500 17px/1.6 var(--font-body);
 }
-.OrderConfirmation aside .oc-body {
+.OrderConfirmation h3 span {
+  color: var(--red);
+  font: 500 11px var(--font-en);
+  letter-spacing: 0.1em;
+  margin-inline-start: 6px;
+}
+.OrderConfirmation .oc-item p {
+  margin: 4px 0 0;
+}
+.OrderConfirmation :is(dd, dl) {
+  margin: 0;
+}
+.OrderConfirmation .oc-line {
+  margin-top: 16px;
+}
+.oc-contact {
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
 }
-.OrderConfirmation .oc-total {
+.OrderConfirmation .oc-contact .oc-line {
+  display: block;
+}
+.oc-contact .oc-line:nth-last-child(-n + 2) {
+  grid-column: 1/-1;
+}
+.OrderConfirmation aside .oc-line:last-child {
   padding-top: 18px;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid #111;
   font-size: 19px;
 }
-.OrderConfirmation aside .button-01 {
+.OrderConfirmation aside .oc-line:last-child dt {
+  font-size: inherit;
+  color: inherit;
+}
+.OrderConfirmation nav {
   text-align: center;
-  width: 100%;
-  padding-inline: 16px;
+  margin-top: 24px;
 }
-@media (max-width: 900px) {
-  .OrderConfirmation .oc-layout {
-    grid-template-columns: 100%;
+.OrderConfirmation .oc-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #111;
+  color: #fff;
+  padding: 14px 18px;
+  margin: 16px 0;
+}
+.OrderConfirmation :is(.oc-action, button):hover {
+  background: var(--red);
+  color: white;
+  opacity: 1;
+  border-color: var(--red);
+}
+.OrderConfirmation a:not(.oc-action) {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.oc-blank .oc-action {
+  max-width: 290px;
+}
+@media (max-width: 1000px) {
+  .oc-grid {
+    grid-template-columns: 1fr;
   }
 }
-@media (max-width: 560px) {
-  .OrderConfirmation .oc-pair {
-    grid-template-columns: 100%;
-    gap: 12px;
-  }
-  .OrderConfirmation :is(.oc-body, .oc-panel h2) {
+@media (max-width: 600px) {
+  .OrderConfirmation :is(aside, section) {
     padding: 16px;
   }
   .OrderConfirmation .oc-item {
-    grid-template-columns: 64px 1fr;
-    gap: 6px 14px;
+    grid-template-columns: 66px 1fr;
+    gap: 5px 14px;
   }
-  .OrderConfirmation .oc-item img {
+  .OrderConfirmation .oc-item > :first-child {
     grid-row: span 2;
   }
-  .OrderConfirmation .oc-item > bdi {
-    justify-self: start;
+  .OrderConfirmation .oc-contact {
+    grid-template-columns: 1fr;
+  }
+  .Dashboard .OrderConfirmation button {
+    font-size: 13px;
+    padding: 7px 12px;
+  }
+  .OrderConfirmation .oc-note {
+    margin-top: 15px;
+  }
+}
+@media print {
+  .Dashboard:has(.OrderConfirmation)
+    :is(
+      .db-side,
+      .db-bar,
+      .db-overlay,
+      .OrderConfirmation button,
+      .OrderConfirmation nav
+    ) {
+    display: none !important;
+  }
+  .Dashboard:has(.OrderConfirmation),
+  .Dashboard:has(.OrderConfirmation) .st-wrap {
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: white;
+    min-height: 0;
+  }
+  .OrderConfirmation:before {
+    content: "NEGO WEAR";
+    font: 500 14pt var(--font-en);
+    letter-spacing: 0.18em;
+  }
+  .OrderConfirmation .oc-grid {
+    display: block;
+  }
+  .OrderConfirmation :is(aside, section) {
+    padding: 10px;
+    margin-top: 10px;
+  }
+  .OrderConfirmation :is(article, aside, section + section, header) {
+    break-inside: avoid;
+  }
+  .OrderConfirmation .oc-item {
+    grid-template-columns: 48px 1fr auto;
+    padding: 8px 0;
+  }
+  .OrderConfirmation .oc-line {
+    margin-top: 6px;
+  }
+  .OrderConfirmation .oc-note {
+    margin: 10px 0;
   }
 }

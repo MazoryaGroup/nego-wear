@@ -267,6 +267,10 @@ class CollectionView extends HTMLElement {
     this.onclick = (e) => {
       const card = e.target.closest("[data-preview]");
       if (card) {
+        if (!e.target.closest(".nc-img span")) {
+          location.hash = "/shop?product=item-" + card.dataset.id;
+          return;
+        }
         const img = dialog.querySelector("img");
         img.src = card.querySelector("img").src;
         dialog.querySelector("h2").textContent =
@@ -305,7 +309,7 @@ export default function Home(t, data = sampleHome) {
       .filter(Boolean)
       .map(
         (p) => `
- <button type="button" class="nc-card" data-preview="${Number(p.model)}" aria-haspopup="dialog">
+ <button type="button" class="nc-card" data-id="${Number(p.id)}" data-preview="${Number(p.model)}" aria-haspopup="dialog">
  <span class="nc-img"><img src="${clean(p.image)}" alt="" loading="lazy"><span aria-hidden="true">+</span></span>
  <span class="nc-name">${clean(p[lang])}</span>
  <bdi>${Number(p.price).toLocaleString(lang)} ${t("nw_toman")}</bdi></button>`,

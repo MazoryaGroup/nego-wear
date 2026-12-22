@@ -1,7 +1,7 @@
 import { s, escape, persist, logout } from "../studio/state.js";
 import { render } from "../studio/render.js";
 import { attach } from "../studio/actions.js";
-import Checkout from "./Checkout.js";
+import Checkout, { cartPreview } from "./Checkout.js";
 import OrderConfirmation from "./OrderConfirmation.js";
 import "../css/dashboard.css";
 
@@ -47,6 +47,9 @@ function settings(t, page) {
 }
 function content(t, page) {
   if (["addresses", "profile"].includes(page)) return settings(t, page);
+  if (page === "checkout") return Checkout(t);
+  if (page === "receipt" && (cartPreview || !s.receipt))
+    return OrderConfirmation(t);
   if (page === "store-checkout" || page === "store-receipt") {
     const markup =
       page === "store-checkout" ? Checkout(t) : OrderConfirmation(t);
@@ -142,5 +145,10 @@ export function attachDashboard(app, t) {
           ),
         });
     };
-  } else if (!page.startsWith("store-")) attach(root, t);
+  } else if (
+    !page.startsWith("store-") &&
+    page !== "checkout" &&
+    !(page === "receipt" && (cartPreview || !s.receipt))
+  )
+    attach(root, t);
 }
