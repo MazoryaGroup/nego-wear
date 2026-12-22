@@ -1,5 +1,8 @@
 import "../css/layout.css";
 import "../css/theme.css";
+import "../css/typography.css";
+import "../css/colors.css";
+import "../css/fonts.css";
 import Header, { initHeader } from "../components/Header.js";
 import Footer from "../components/Footer.js";
 import routes from "./routes.json";

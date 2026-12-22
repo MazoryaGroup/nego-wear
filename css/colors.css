@@ -1,0 +1,110 @@
+/* =============================================
+   NEGO WEAR — COLOR PALETTE
+============================================= */
+
+:root {
+  /* Brand */
+  --primary: #701c2d;
+  --primary-hover: #501321;
+  --primary-light: #f5e9ec;
+
+  /* Base */
+  --black: #101010;
+  --white: #ffffff;
+  --ivory: #f7f5f2;
+
+  /* Background */
+  --bg: #ffffff;
+  --bg-secondary: #f7f5f2;
+  --bg-dark: #101010;
+  --surface: #ffffff;
+
+  /* Typography */
+  --text: #101010;
+  --text-secondary: #737373;
+  --text-light: #ffffff;
+
+  /* Borders */
+  --border: #e5e5e5;
+  --border-dark: #101010;
+
+  /* Status */
+  --success: #287447;
+  --error: #b42332;
+  --warning: #a66a12;
+
+  /* Effects */
+  --overlay: rgba(16, 16, 16, 0.45);
+  --shadow: rgba(16, 16, 16, 0.08);
+  --transparent: transparent;
+
+  /* Existing template variables */
+  --101010: var(--black);
+  --6e6e6e: var(--text-secondary);
+  --7a7a7a: var(--text-secondary);
+  --e3e3e3: var(--border);
+  --f7f7f7: var(--ivory);
+  --ff2e2e: var(--primary);
+}
+
+/* =============================================
+   GLOBAL COLORS
+============================================= */
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+::selection {
+  background-color: var(--primary);
+  color: var(--white);
+}
+
+/* =============================================
+   FORM ELEMENTS
+============================================= */
+
+input,
+textarea,
+select {
+  accent-color: var(--primary);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-secondary);
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline-color: var(--primary);
+}
+
+/* =============================================
+   SCROLLBAR
+============================================= */
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) var(--ivory);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ivory);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-hover);
+}

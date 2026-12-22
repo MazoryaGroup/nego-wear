@@ -3,7 +3,7 @@ import { picture, artwork, colors } from "./visuals.js";
 const sizes = ["S", "M", "L", "XL", "XXL"],
   fees = [490000, 990000, 820000],
   print = 150000;
-const cost = (d) => (fees[d.model] + print) * d.qty;
+const cost = (d) => (d.stock?.price ?? fees[d.model] + print) * d.qty;
 const num = (n) => n.toLocaleString(document.documentElement.lang);
 export function render(t) {
   const l = (k) => t("nw_" + k),
@@ -45,8 +45,14 @@ export function render(t) {
   function items(list, edit = false) {
     return (
       list
-        .map(
-          (item, i) => `<article class="st-item">${picture(item)}<div>
+        .map((item, i) =>
+          item.stock
+            ? `<article class="st-item">
+<img style="width:100%;max-width:112px" src="${escape(item.stock.image)}" alt="">
+<div><h3>${escape(item.stock[document.documentElement.lang])} · ${sizes[item.size]}</h3>
+<p>${escape(document.documentElement.lang === "fa" ? item.stock.color : item.stock.shade)} · ${t("quantity_395")} ${num(item.qty)}</p>
+${edit ? `<div class="st-actions">${stepper(item, i)}${btn("remove", t("remove_65"), i)}</div>` : ""}</div><b>${money(cost(item))}</b></article>`
+            : `<article class="st-item">${picture(item)}<div>
  <h3>${l("model" + item.model)} · ${l("shade" + item.color)} · ${sizes[item.size]}</h3>
  <p>${l(item.side ? "back" : "front")} / ${item.art < 0 ? l("private") : l("cat" + Math.floor(item.art / 2))} #${num(item.art < 0 ? -item.art : item.art + 1)} · ${t("quantity_395")} ${num(item.qty)}</p>
  ${edit ? `<div class="st-actions">${stepper(item, i)}${btn("edit", l("edit"), i)}${btn("remove", t("remove_65"), i)}</div>` : ""}</div>

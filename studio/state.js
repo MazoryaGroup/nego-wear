@@ -34,14 +34,27 @@ export const escape = (v) =>
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replaceAll("{", "&#123;");
+    .replaceAll("{", "&#123;")
+    .replaceAll('"', "&quot;");
 
 export async function api(path, body, method = body ? "POST" : "GET") {
-    // Temporary dashboard preview
+  // Vite-only mock cart. Keep the existing API for all other requests.
+  if (import.meta.env.DEV && path === "workspace") {
+    const key = "nego.demo.cart";
+    if (method === "POST" && Array.isArray(body?.cart)) {
+      sessionStorage.setItem(key, JSON.stringify(body.cart));
+      return { cart: body.cart };
+    }
+    if (method === "GET") {
+      const cart = JSON.parse(sessionStorage.getItem(key) || "[]").filter(
+        (i) => !i.expiresAt || i.expiresAt > Date.now(),
+      );
+      return { cart };
+    }
+  }
   if (import.meta.env.DEV && method === "GET") {
     if (path === "me") return { id: 0, name: "حسین" };
     if (path === "art" || path === "orders") return [];
-    if (path === "workspace") return {};
   }
   const r = await fetch("/api/" + path, {
     method,

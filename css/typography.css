@@ -1,0 +1,204 @@
+/* =============================================
+   NEGO WEAR — TYPOGRAPHY
+============================================= */
+
+/* ---------- PERSIAN | PEYDA ---------- */
+
+@font-face {
+  font-family: "Peyda";
+  src: url("/fonts/Peyda-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Peyda";
+  src: url("/fonts/Peyda-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Peyda";
+  src: url("/fonts/Peyda-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Peyda";
+  src: url("/fonts/Peyda-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Peyda";
+  src: url("/fonts/Peyda-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Peyda";
+  src: url("/fonts/Peyda-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+
+/* ---------- ENGLISH | ANTON ---------- */
+
+@font-face {
+  font-family: "Anton";
+  src: url("/fonts/Anton-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* ---------- ENGLISH | BODONI MODA ---------- */
+
+@font-face {
+  font-family: "Bodoni Moda";
+  src: url("/fonts/bodoni-moda-latin-standard-normal.woff2")
+    format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+/* =============================================
+   FONT VARIABLES
+============================================= */
+
+:root {
+  --font-fa: "Peyda", Tahoma, sans-serif;
+  --font-en: "Inter Tight", Arial, sans-serif;
+
+  --font-body: var(--font-en);
+  --font-heading: var(--font-en);
+  --font-display: "Anton", sans-serif;
+  --font-luxury: "Bodoni Moda", Georgia, serif;
+  --font-price: var(--font-en);
+}
+
+html[lang="fa"] {
+  --font-body: var(--font-fa);
+  --font-heading: var(--font-fa);
+  --font-display: var(--font-fa);
+  --font-luxury: var(--font-fa);
+  --font-price: var(--font-fa);
+}
+
+/* =============================================
+   GLOBAL TYPOGRAPHY
+============================================= */
+
+body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#app :is(
+  input,
+  textarea,
+  select,
+  button,
+  label
+) {
+  font-family: var(--font-body);
+}
+
+/* ---------- HEADINGS ---------- */
+
+#app :is(h1, h2, h3, h4, h5, h6, .login-title) {
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+/* ---------- HERO ---------- */
+
+#app .luxury-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.05;
+}
+
+html[lang="fa"] #app .luxury-title {
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+/* ---------- COLLECTION HEADINGS ---------- */
+
+#app :is(
+  .heading-h2,
+  .season-title,
+  .destination-title,
+  .category-title
+) {
+  font-family: var(--font-luxury);
+  font-weight: 500;
+}
+
+html[lang="fa"] #app :is(
+  .heading-h2,
+  .season-title,
+  .destination-title,
+  .category-title
+) {
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+/* ---------- BUTTONS & NAVIGATION ---------- */
+
+#app :is(
+  .button-01,
+  .shop-button,
+  .nw-links a,
+  .nav-link,
+  .login-button,
+  .add-to-cart-button
+) {
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+
+/* ---------- PRODUCT PRICES ---------- */
+
+#app :is(
+  .product-price,
+  .discount-price,
+  .product-item-price,
+  .total-price
+) {
+  font-family: var(--font-price);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- DASHBOARD ---------- */
+
+#app .Dashboard {
+  font-family: var(--font-body);
+}
+
+#app .Dashboard .db-side nav a {
+  font-family: var(--font-body);
+  font-weight: 500;
+}
+
+#app .Dashboard .db-side nav a.selected {
+  font-weight: 700;
+}
+
+/* ---------- BRAND LOGO ---------- */
+
+#app .wordmark {
+  font-family: var(--font-en);
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  direction: ltr;
+}
