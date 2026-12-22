@@ -5,6 +5,7 @@ import Checkout, { cartPreview } from "./Checkout.js";
 import OrderConfirmation from "./OrderConfirmation.js";
 import "../css/dashboard.css";
 
+const tr = (a, b) => (document.documentElement.lang === "fa" ? a : b);
 const sections = [
   ["", "overview", "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"],
   ["garments", "pick", "M8 3Q12 8 16 3L22 6 20 11 17 10V21H7V10L4 11 2 6Z"],
@@ -38,12 +39,12 @@ function settings(t, page) {
     profile = page === "profile";
   const field = (k, len, val = "") =>
     `<label>${l(k)}<input name="${k}" maxlength="${len}" value="${clean(val)}" ${k === "phone" ? 'type="tel" dir="ltr"' : 'required pattern=".*\\S.*"'}></label>`;
-  return `<h1>${l(page)}</h1>${profile ? "" : `<p>${l("addressHint")}</p>`}
+  return `<h1>${l(page)}</h1>${profile ? "" : `<p>${tr("در نسخهٔ نمایشی از آدرس نمونه استفاده کن.", "Use a sample address in this preview.")}</p>`}
  <form class="db-form">
  ${profile ? field("name", 60, s.profile.name || s.user.name) + field("phone", 25, s.profile.phone) : field("recipient", 80) + field("address", 200)}
  <button class="primary">${l(profile ? "save" : "addAddress")}</button>
  <output role="status"></output></form>
- ${profile ? "" : s.addresses.map((item, i) => `<article class="db-address"><div><b>${clean(item.recipient)}</b><p>${clean(item.address)}</p></div><button data-remove="${i}">${t("remove_65")}</button></article>`).join("")}`;
+ ${profile ? "" : s.addresses.map((item, i) => `<article class="db-address"><div><b>${clean(item.recipient)}</b><p>${clean(item.address)}</p></div><button data-edit-address="${i}">${l("edit")}</button><button data-remove="${i}">${t("remove_65")}</button></article>`).join("")}`;
 }
 function content(t, page) {
   if (["addresses", "profile"].includes(page)) return settings(t, page);
@@ -77,22 +78,23 @@ export default function Dashboard(t) {
   const user = clean(s.profile.name || s.user.name);
   return `<div class="page Dashboard">
  <aside class="db-side" id="db-nav">
- <a href="#/" class="wordmark">NEGO WEAR</a>
- <nav>${sections
+ <a href="#/" class="wordmark" dir="ltr">NEGO WEAR</a>
+ <button class="db-close" aria-label="${tr("بستن", "Close")}">${icon("M5 5l14 14M19 5 5 19")}</button><nav>${sections
    .map(
      ([key, title, path], i) => `
- ${[1, 6].includes(i) ? "<hr>" : ""}
- <a href="#/dashboard${key ? "/" + key : ""}" class="${active === key ? "selected" : ""}">${icon(path)}${label(title)}${key === "cart" ? `<bdi data-count>${count}</bdi>` : ""}</a>`,
+ ${i === 1 ? `<small>${tr("طراحی", "Design")}</small>` : i === 6 ? `<small>${tr("حساب کاربری", "Account")}</small>` : ""}
+ <a ${active === key ? 'aria-current="page"' : ""} href="#/dashboard${key ? "/" + key : ""}" class="${active === key ? "selected" : ""}">${icon(path)}${label(title)}${key === "cart" ? `<bdi data-count>${count}</bdi>` : ""}</a>`,
    )
    .join("")}</nav>
  <button data-logout>${icon("M10 3H4v18h6 M9 12h13 M17 7l5 5-5 5")}${l("logout")}</button>
  </aside>
- <button class="db-overlay" aria-label="${l("open")}" tabindex="-1"></button>
+ <button class="db-overlay" aria-label="${tr("بستن", "Close")}" tabindex="-1"></button>
  <div class="db-main"><div class="db-bar">
  <button class="db-menu" aria-label="${l("open")}" aria-expanded="false" aria-controls="db-nav">${icon("M2 5h20M2 12h20M2 19h20")}</button>
- <a href="#/shop">${l("backShop")} ↗</a>
+ <a href="#/shop">${icon("M3 9h18l-2-5H5L3 9v2q3 4 6 0 3 4 6 0 3 4 6 0V9M5 13v7h14v-7")}${l("backShop")}</a>
  <button data-lang>${t("switch")}</button>
- <a class="db-user" href="#/dashboard/profile">${icon(sections.at(-1)[2])}<bdi>${user}</bdi></a>
+ <a class="db-bag" href="#/dashboard/cart" aria-label="${t("cart_58")}">${icon(sections[6][2])}<bdi data-count>${count}</bdi></a>
+ <a class="db-user" aria-label="${l("profile")}" href="#/dashboard/profile">${icon(sections.at(-1)[2])}<bdi>${user}</bdi></a>
  </div>
  <section class="st-wrap">${content(t, page)}</section></div></div>`;
 }
@@ -104,12 +106,24 @@ export function attachDashboard(app, t) {
   const toggle = (open) => {
     shell.classList.toggle("show-nav", open);
     menu.setAttribute("aria-expanded", String(open));
+    shell.querySelector(".db-main").inert = open;
+    if (open) shell.querySelector(".db-close").focus();
+    else menu.focus({ preventScroll: true });
   };
   menu.onclick = () => toggle(true);
   shell.querySelector(".db-overlay").onclick = () => toggle(false);
-  shell.querySelector("nav").onclick = () => toggle(false);
+  shell.querySelector(".db-close").onclick = () => toggle(false);
+  shell.querySelector(".db-side").onclick = (e) => {
+    if (e.target.closest("a") && shell.classList.contains("show-nav"))
+      toggle(false);
+  };
+  const observer = new ResizeObserver(() => {
+    if (shell.classList.contains("show-nav") && menu.offsetWidth === 0)
+      toggle(false);
+  });
+  observer.observe(menu);
   shell.onkeydown = (e) => {
-    if (e.key === "Escape") {
+    if (e.key === "Escape" && shell.classList.contains("show-nav")) {
       toggle(false);
       menu.focus();
     }
@@ -117,15 +131,21 @@ export function attachDashboard(app, t) {
   shell.querySelector("[data-logout]").onclick = () =>
     logout().catch(() => alert(t("nw_error")));
   if (["profile", "addresses"].includes(page)) {
+    let editing = -1;
     const save = async (patch) => {
+      if (root.inert) return;
+      root.inert = true;
       try {
         await persist(patch);
+        editing = -1;
         root.innerHTML = settings(t, page);
         shell.querySelector(".db-user bdi").textContent =
           s.profile.name || s.user.name;
         root.querySelector("output").textContent = t("nw_applied");
       } catch {
         alert(t("nw_error"));
+      } finally {
+        root.inert = false;
       }
     };
     root.onsubmit = (e) => {
@@ -134,11 +154,27 @@ export function attachDashboard(app, t) {
       save(
         page === "profile"
           ? { profile: values }
-          : { addresses: [...s.addresses, values] },
+          : {
+              addresses:
+                editing < 0
+                  ? [...s.addresses, values]
+                  : s.addresses.map((a, i) => (i === editing ? values : a)),
+            },
       );
     };
     root.onclick = (e) => {
-      if (e.target.matches("[data-remove]"))
+      if (e.target.matches("[data-edit-address]")) {
+        editing = Number(e.target.dataset.editAddress);
+        const form = root.querySelector("form");
+        for (const key of ["recipient", "address"])
+          form.elements[key].value = s.addresses[editing][key];
+        form.querySelector("button").textContent = t("nw_save");
+        form.elements.recipient.focus();
+      }
+      if (
+        e.target.matches("[data-remove]") &&
+        confirm(tr("آدرس حذف شود؟", "Remove this address?"))
+      )
         save({
           addresses: s.addresses.filter(
             (_, i) => i !== +e.target.dataset.remove,

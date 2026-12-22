@@ -1,3 +1,4 @@
+import { layers } from "./prints.js";
 export const fresh = () => ({
   model: 0,
   color: 0,
@@ -37,24 +38,65 @@ export const escape = (v) =>
     .replaceAll("{", "&#123;")
     .replaceAll('"', "&quot;");
 
+// Demo files and personal details are held only in this page's memory.
+const localArt = new Map();
+let nextArt = 1;
+const demoUser = {
+  id: 0,
+  get name() {
+    return document.documentElement.lang === "en" ? "Hossein" : "حسین";
+  },
+};
+const demoOrders = import.meta.env.DEV
+  ? [
+      {
+        id: 1048,
+        date: Date.now() - 86400000 * 2,
+        items: [{ ...fresh(), model: 1, art: 2, size: 2 }],
+      },
+      {
+        id: 1036,
+        date: Date.now() - 86400000 * 8,
+        items: [{ ...fresh(), color: 1, art: 4, qty: 2 }],
+      },
+    ]
+  : [];
 export async function api(path, body, method = body ? "POST" : "GET") {
-  // Vite-only mock cart. Keep the existing API for all other requests.
-  if (import.meta.env.DEV && path === "workspace") {
+  if (import.meta.env.DEV) {
     const key = "nego.demo.cart";
-    if (method === "POST" && Array.isArray(body?.cart)) {
-      sessionStorage.setItem(key, JSON.stringify(body.cart));
-      return { cart: body.cart };
+    if (path === "me") return demoUser;
+    if (path === "orders" && method === "GET") return demoOrders;
+    if (path === "art") {
+      if (method === "POST") {
+        const id = nextArt++;
+        localArt.set(id, body);
+        return id;
+      }
+      return [...localArt.keys()].map((id) => ({ id }));
     }
-    if (method === "GET") {
-      const cart = JSON.parse(sessionStorage.getItem(key) || "[]").filter(
-        (i) => !i.expiresAt || i.expiresAt > Date.now(),
-      );
-      return { cart };
+    if (path.startsWith("art/")) {
+      const id = Number(path.slice(4));
+      return method === "DELETE" ? localArt.delete(id) : localArt.get(id);
     }
-  }
-  if (import.meta.env.DEV && method === "GET") {
-    if (path === "me") return { id: 0, name: "حسین" };
-    if (path === "art" || path === "orders") return [];
+    if (path === "workspace") {
+      if (method === "POST") {
+        if (body.cart)
+          sessionStorage.setItem(
+            key,
+            JSON.stringify(
+              body.cart.filter((i) => !layers(i).some((p) => p.art < 0)),
+            ),
+          );
+        return body;
+      }
+      const cart = s.cart.some((i) => layers(i).some((p) => p.art < 0))
+        ? s.cart
+        : JSON.parse(sessionStorage.getItem(key) || "[]");
+      return {
+        cart: cart.filter((i) => !i.expiresAt || i.expiresAt > Date.now()),
+      };
+    }
+    throw Error("Preview only");
   }
   const r = await fetch("/api/" + path, {
     method,
@@ -118,6 +160,14 @@ channel.onmessage = () => {
   location.reload();
 };
 export async function logout() {
+  if (import.meta.env.DEV) {
+    localArt.clear();
+    sessionStorage.removeItem("nego.demo.cart");
+    clear();
+    s.user = demoUser;
+    location.hash = "/login";
+    return;
+  }
   await api("logout", {});
   clear();
   channel.postMessage(0);

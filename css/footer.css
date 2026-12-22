@@ -1,8 +1,9 @@
-.nf {
+footer.nf {
   background: #101010;
-  color: white;
-  padding: 54px 0 20px;
-  font: 400 15px/1.7 var(--font-body);
+  color: #fff;
+  padding: clamp(38px, 5vw, 82px) 0 16px;
+  font: 400 15px/1.65 var(--font-body);
+  text-align: start;
 }
 .nf-inner {
   width: min(90%, 1480px);
@@ -10,62 +11,154 @@
 }
 .nf-top {
   display: grid;
-  grid-template-columns: 2fr repeat(3, 1fr);
-  gap: 30px;
-  padding-bottom: 38px;
+  grid-template-columns: 1.85fr repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2.5vw, 40px);
+  padding-bottom: clamp(32px, 4vw, 64px);
 }
 .nf a {
-  color: #bebebe;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  color: #bdbdbd;
   text-decoration: none;
-  display: block;
-  padding-block: 4px;
-}
-.nf a:hover {
-  color: white;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
-html body footer.nf a.nf-brand {
-  font: 400 clamp(20px, 2.2vw, 38px)/1.2 var(--font-en);
-  letter-spacing: 0.24em;
-  white-space: nowrap;
-  justify-self: start;
-  align-self: start;
-  color: white;
+  min-height: 36px;
+  font: inherit;
+  transition: color 0.2s;
 }
 .nf nav h3 {
-  margin: 0 0 12px;
-  color: white;
   font: 500 16px/1.6 var(--font-body);
+  color: white;
+  margin: 0 0 13px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.nf nav a:is(:hover, :focus-visible) {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+html body footer.nf .nf-brand {
+  font: 400 clamp(20px, 1.95vw, 32px)/1 var(--font-en);
+  letter-spacing: 0.28em;
+  white-space: nowrap;
+  min-height: 30px;
+  color: white;
+}
+.nf .nf-start {
+  color: white;
+  margin-top: 19px;
+  border-bottom: 1px solid #555;
+  gap: 25px;
+}
+.nf-start svg {
+  color: #ff425a;
+}
+.nf .nf-start:hover {
+  border-color: #ff425a;
 }
 .nf-base {
-  border-top: 1px solid #383838;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  color: #bbb;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  border-top: 1px solid #383838;
   padding-top: 16px;
+  color: #aaa;
   font-size: 13px;
 }
-.nf-base button {
-  background: none;
-  color: white;
-  border: 0;
-  min-height: 40px;
-  font-family: var(--font-en), var(--font-fa);
+.nf-base bdi {
+  font: 400 12px/1.6 var(--font-en);
+  letter-spacing: 0.08em;
 }
-@media (max-width: 760px) {
+.nf a:focus-visible {
+  outline: 2px solid #ff566c;
+  outline-offset: 3px;
+}
+@media (max-width: 1000px) {
   .nf-top {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 22px 10px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .nf .nf-brand {
+  .nf-id {
     grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .nf .nf-start {
+    margin: 0;
+    gap: 10px;
+  }
+}
+@media (max-width: 720px) {
+  .nf-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
+  }
+  .nf-id {
+    border-bottom: 1px solid #363636;
+    padding-bottom: 22px;
+    margin: 0;
   }
   .nf nav h3 {
-    font-size: 14px;
+    margin-bottom: 5px;
   }
   .nf nav a {
-    font-size: 13px;
+    min-height: 42px;
+    font-size: 14px;
+  }
+  .nf .nf-start {
+    font-size: 14px;
+  }
+  .nf-base {
+    gap: 14px;
+  }
+  html body footer.nf .nf-brand {
+    font-size: 17px;
+    letter-spacing: 0.19em;
+  }
+}
+.nf-credit {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  margin-inline-start: auto;
+}
+.nf .nf-credit a {
+  color: white;
+  font: 400 13px/1.5 var(--font-en);
+  white-space: nowrap;
+}
+.nf .nf-credit a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #ff425a;
+}
+@media (max-width: 600px) {
+  .nf-base {
+    gap: 4px 8px;
+    font-size: 12px;
+  }
+  .nf-base bdi {
+    font-size: 11px;
+    letter-spacing: 0.03em;
+  }
+  .nf .nf-credit a {
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .nf-base bdi {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .nf-base,
+  .nf .nf-credit a {
+    font-size: 11px;
   }
 }

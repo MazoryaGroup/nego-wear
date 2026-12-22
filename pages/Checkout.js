@@ -1,3 +1,4 @@
+import { unit, description } from "../studio/prints.js";
 import "../css/pages/checkout.css";
 import { s, escape } from "../studio/state.js";
 import { picture } from "../studio/visuals.js";
@@ -223,8 +224,6 @@ export function previewCheckout(form) {
 const lang = () => document.documentElement.lang;
 const tr = (fa, en) => (lang() === "fa" ? fa : en);
 const sizes = ["S", "M", "L", "XL", "XXL"];
-const unit = (i) =>
-  i.stock?.price ?? [490000, 990000, 820000][i.model] + 150000;
 const amount = (i) => unit(i) * i.qty;
 const valid = (i) =>
   Number.isInteger(i.qty) &&
@@ -253,7 +252,7 @@ function summary(t, items, submit = false) {
    <div>${i.expiresAt ? '<small dir="ltr">DROP</small>' : ""}
    <strong>${p ? escape(p[lang()]) : t("nw_model" + i.model)}</strong>
    <div>${shade} · <bdi>${sizes[i.size]}</bdi> · ${t("quantity_442")} ${num(i.qty)}</div>
-   ${p ? "" : t(i.side ? "nw_back" : "nw_front") + " · " + t(i.art < 0 ? "nw_private" : "nw_cat" + Math.floor(i.art / 2))}
+   ${p ? "" : description(i, t)}
    </div>${money(t, amount(i))}</article>`;
     })
     .join("")}

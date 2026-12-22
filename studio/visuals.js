@@ -1,3 +1,4 @@
+import { geometry, sideOf, bounds } from "./prints.js";
 import { s } from "./state.js";
 export const colors = ["#212225", "#f6f4ee", "#cabda6", "#6e2134"];
 const svg = (v, content) =>
@@ -111,7 +112,29 @@ export function position(d) {
   const limit = (100 - d.scale) / 2;
   return `width:${d.scale}%;height:${d.scale}%;left:${50 + (d.x * limit) / 100}%;top:${50 + (d.y * limit) / 100}%`;
 }
-export function picture(d) {
+export function picture(d, editing = false) {
+  if (d.prints) {
+    const side = editing ? d.side : sideOf(d.prints[d.active]);
+    const active = d.prints[d.active];
+    const [x, y, w, h] = bounds(d, active);
+    const guides =
+      editing && side === sideOf(active)
+        ? `<div class="mp-guide" style="left:${x / 5}%;top:${y / 5}%;width:${w / 5}%;height:${h / 5}%"></div>`
+        : "";
+    return `<div class="mock" dir="ltr"><img draggable="false" alt="" src="${garment({ ...d, side })}">${guides}${d.prints
+      .map((p, i) => {
+        if (sideOf(p) !== side) return "";
+        const src =
+          p.art < 0
+            ? s.images.get(-p.art)
+            : artwork(p.art, [0, 3].includes(d.color));
+        return src
+          ? `<span class="mp-layer ${editing && i === d.active ? "mp-active" : ""}" data-layer="${i}" style="${geometry(d, p).style}"><img draggable="false" src="${src}" alt=""></span>`
+          : "";
+      })
+      .join("")}</div>`;
+  }
+
   const src =
     d.art < 0 ? s.images.get(-d.art) : artwork(d.art, [0, 3].includes(d.color));
   return `<div class="mock" dir="ltr"><img draggable="false" alt="" src="${garment(d)}"><div class="print-zone" style="top:${d.model === 1 ? 34 : 27}%">${src ? `<img draggable="false" src="${src}" alt="" style="${position(d)}">` : "—"}</div></div>`;

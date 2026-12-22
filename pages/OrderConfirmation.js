@@ -1,3 +1,4 @@
+import { description } from "../studio/prints.js";
 import "../css/pages/orderConfirmation.css";
 import { preview, cartPreview } from "./Checkout.js";
 import { escape } from "../studio/state.js";
@@ -67,11 +68,7 @@ export default function OrderConfirmation(t) {
           `<bdi>${escape(i.sizeLabel)}</bdi>`,
         ]
       : i.options.map(([k, v]) => t(k) + " " + t(v));
-    if (cart && !p)
-      variant.push(
-        t(i.side ? "nw_back" : "nw_front"),
-        t(i.art < 0 ? "nw_private" : "nw_cat" + Math.floor(i.art / 2)),
-      );
+    if (cart && !p) variant.push(description(i, t));
     variant.push(t("quantity_442") + " " + num(i.qty));
     return `<article class="oc-item">
   ${image ? `<img alt="" src="${escape(image)}">` : picture(i)}

@@ -1,5 +1,12 @@
 import { render } from "../studio/render.js";
-import { position } from "../studio/visuals.js";
+import {
+  geometry,
+  prepare,
+  select,
+  layers,
+  addLayer,
+  sideOf,
+} from "./prints.js";
 import { s, api, logout, persist, fresh } from "../studio/state.js";
 import "../css/studio.css";
 async function convert(file) {
@@ -64,14 +71,53 @@ export function attach(root, t) {
       case "color":
       case "size":
       case "model":
-      case "side":
         d[action] = v;
         break;
+      case "layer":
+        select(d, v);
+        break;
+      case "addLayer":
+        addLayer(d);
+        break;
+      case "removeLayer":
+        if (d.prints.length > 1) {
+          d.prints.splice(v, 1);
+          select(
+            d,
+            Math.min(d.active - (v < d.active ? 1 : 0), d.prints.length - 1),
+          );
+        }
+        break;
+      case "zone": {
+        const p = prepare(d);
+        if (p.zone !== v) {
+          p.zone = v;
+          p.x = p.y = 0;
+          if (v >= 2) p.format = Math.min(1, p.format);
+        }
+        select(d, d.active);
+        break;
+      }
+      case "format": {
+        const p = prepare(d);
+        if (p.zone < 2 || v < 2) p.format = v;
+        select(d, d.active);
+        break;
+      }
+      case "side": {
+        const index = d.prints.findIndex((p) => sideOf(p) === v);
+        if (index >= 0) select(d, index);
+        else d.side = v;
+        break;
+      }
+
       case "center":
-        d.x = d.y = 0;
+        prepare(d).x = prepare(d).y = 0;
+        select(d, d.active);
         break;
       case "art":
-        d.art = v;
+        prepare(d).art = v;
+        select(d, d.active);
         if (!root.querySelector(".st-canvas")) {
           location.hash = "/dashboard/studio";
           return;
@@ -79,7 +125,7 @@ export function attach(root, t) {
         break;
       case "less":
       case "more": {
-        const item = v < 0 ? d : { ...s.cart[v] };
+        const item = v < 0 ? d : structuredClone(s.cart[v]);
         item.qty = Math.max(
           1,
           Math.min(99, item.qty + (action === "less" ? -1 : 1)),
@@ -94,7 +140,7 @@ export function attach(root, t) {
         break;
       }
       case "restore":
-        s.d = { ...s.saved[v] };
+        s.d = structuredClone(s.saved[v]);
         s.edit = -1;
         location.hash = "/dashboard/studio";
         return;
@@ -105,15 +151,17 @@ export function attach(root, t) {
         });
       case "saveDesign":
         return run(async () => {
-          await persist({ saved: [{ ...d }, ...s.saved] });
+          await persist({ saved: [structuredClone(d), ...s.saved] });
           location.hash = "/dashboard/saved";
         });
       case "add":
-        if (d.art < 0 && !s.images.has(-d.art)) return alert(l("fileError"));
+        if (layers(d).some((p) => p.art < 0 && !s.images.has(-p.art)))
+          return alert(l("fileError"));
         return run(async () => {
           const cart = s.cart.slice();
-          if (s.edit >= 0 && s.edit < cart.length) cart[s.edit] = { ...d };
-          else cart.push({ ...d });
+          if (s.edit >= 0 && s.edit < cart.length)
+            cart[s.edit] = structuredClone(d);
+          else cart.push(structuredClone(d));
           await persist({ cart });
           s.edit = -1;
           s.d = fresh();
@@ -126,7 +174,7 @@ export function attach(root, t) {
         return;
       case "edit":
         s.edit = v;
-        s.d = { ...s.cart[v] };
+        s.d = structuredClone(s.cart[v]);
         location.hash = "/dashboard/studio";
         return;
       case "remove":
@@ -136,13 +184,18 @@ export function attach(root, t) {
           draw();
         });
       case "delete":
-        if ([...s.cart, ...s.saved].some((i) => i.art === -v))
+        if (
+          [...s.cart, ...s.saved].some((i) =>
+            layers(i).some((p) => p.art === -v),
+          )
+        )
           return alert(l("inUse"));
         if (confirm(l("askDelete")))
           run(async () => {
             await api("art/" + v, undefined, "DELETE");
             URL.revokeObjectURL(s.images.get(v));
             s.images.delete(v);
+            for (const p of layers(s.d)) if (p.art === -v) p.art = 0;
             if (s.d.art === -v) s.d.art = 0;
             draw();
           });
@@ -183,38 +236,59 @@ export function attach(root, t) {
     });
   };
   function update() {
-    const img = root.querySelector(".print-zone img");
-    if (img) img.style.cssText = position(s.d);
+    const d = s.d,
+      p = prepare(d);
+    const el = root.querySelector(".st-canvas [data-layer='" + d.active + "']");
+    if (el) el.style.cssText = geometry(d, p).style;
     root
       .querySelectorAll("[data-range]")
-      .forEach((r) => (r.value = s.d[r.dataset.range]));
+      .forEach((r) => (r.value = p[r.dataset.range]));
   }
   root.oninput = (e) => {
-    if (e.target.dataset.range) {
-      s.d[e.target.dataset.range] = +e.target.value;
-      update();
+    const k = e.target.dataset.range;
+    if (k === "x" || k === "y") {
+      const p = prepare(s.d);
+      p[k] = Number(e.target.value);
+      if (s.d.side !== sideOf(p)) {
+        s.d.side = sideOf(p);
+        draw();
+      } else update();
     }
   };
   let drag;
   root.onpointerdown = (e) => {
-    if (!e.target.matches(".st-canvas .print-zone img")) return;
-    const zone = e.target.parentNode.getBoundingClientRect();
+    const el = e.target.closest(".st-canvas [data-layer]");
+    if (!el || drag || e.button !== 0) return;
+    const d = s.d,
+      i = Number(el.dataset.layer);
+    const changed = d.active !== i;
+    select(d, i);
+    const p = prepare(d);
+    const { dx, dy } = geometry(d, p);
+    const ratio = el.parentElement.getBoundingClientRect().width / 500;
     drag = {
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
-      a: s.d.x,
-      b: s.d.y,
-      w: (zone.width * (100 - s.d.scale)) / 200,
+      a: p.x,
+      b: p.y,
+      w: dx * ratio,
+      h: dy * ratio,
+      changed,
     };
-    e.target.setPointerCapture(e.pointerId);
+    el.setPointerCapture(e.pointerId);
   };
   root.onpointermove = (e) => {
-    if (!drag || drag.id !== e.pointerId || !drag.w) return;
+    if (!drag || e.pointerId !== drag.id) return;
+    const p = prepare(s.d);
     const clamp = (n) => Math.min(100, Math.max(-100, Math.round(n)));
-    s.d.x = clamp(drag.a + (100 * (e.clientX - drag.x)) / drag.w);
-    s.d.y = clamp(drag.b + (100 * (e.clientY - drag.y)) / drag.w);
+    p.x = clamp(drag.a + (100 * (e.clientX - drag.x)) / drag.w);
+    p.y = clamp(drag.b + (100 * (e.clientY - drag.y)) / drag.h);
     update();
   };
-  root.onpointercancel = root.onpointerup = () => (drag = null);
+  root.onpointercancel = root.onpointerup = (e) => {
+    if (drag?.id !== e.pointerId) return;
+    if (drag.changed) draw();
+    drag = null;
+  };
 }

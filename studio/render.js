@@ -1,9 +1,19 @@
+import {
+  fees,
+  unit,
+  price,
+  prepare,
+  formats,
+  cm,
+  zones,
+  tr,
+  description,
+  sideOf,
+} from "./prints.js";
 import { s, escape } from "./state.js";
 import { picture, artwork, colors } from "./visuals.js";
-const sizes = ["S", "M", "L", "XL", "XXL"],
-  fees = [490000, 990000, 820000],
-  print = 150000;
-const cost = (d) => (d.stock?.price ?? fees[d.model] + print) * d.qty;
+const sizes = ["S", "M", "L", "XL", "XXL"];
+const cost = (d) => unit(d) * d.qty;
 const num = (n) => n.toLocaleString(document.documentElement.lang);
 export function render(t) {
   const l = (k) => t("nw_" + k),
@@ -40,7 +50,10 @@ export function render(t) {
       )
       .join("")}</div>`;
   function stepper(item, i) {
-    return `<div class="st-step" dir="ltr">${btn("less", "−", i)}<b>${num(item.qty)}</b>${btn("more", "+", i)}</div>`;
+    const max = item.stock?.stock?.[item.size] ?? 99;
+    const step = (key, label, disabled) =>
+      `<button type="button" data-do="${key}" data-value="${i}" aria-label="${label} ${t("quantity_442")}" ${disabled ? "disabled" : ""}>${label}</button>`;
+    return `<div class="st-step" dir="ltr">${step("less", "−", item.qty <= 1)}<b>${num(item.qty)}</b>${step("more", "+", item.qty >= max)}</div>`;
   }
   function items(list, edit = false) {
     return (
@@ -54,7 +67,7 @@ export function render(t) {
 ${edit ? `<div class="st-actions">${stepper(item, i)}${btn("remove", t("remove_65"), i)}</div>` : ""}</div><b>${money(cost(item))}</b></article>`
             : `<article class="st-item">${picture(item)}<div>
  <h3>${l("model" + item.model)} · ${l("shade" + item.color)} · ${sizes[item.size]}</h3>
- <p>${l(item.side ? "back" : "front")} / ${item.art < 0 ? l("private") : l("cat" + Math.floor(item.art / 2))} #${num(item.art < 0 ? -item.art : item.art + 1)} · ${t("quantity_395")} ${num(item.qty)}</p>
+ <p>${description(item, t)}<br>${t("quantity_395")} ${num(item.qty)}</p>
  ${edit ? `<div class="st-actions">${stepper(item, i)}${btn("edit", l("edit"), i)}${btn("remove", t("remove_65"), i)}</div>` : ""}</div>
  <b>${money(cost(item))}</b></article>`,
         )
@@ -70,12 +83,18 @@ ${edit ? `<div class="st-actions">${stepper(item, i)}${btn("remove", t("remove_6
       "st-order",
     );
   switch (path) {
-    case "/dashboard/studio":
+    case "/dashboard/studio": {
+      const current = prepare(d);
+      const thumb = (p) => (p.art < 0 ? s.images.get(-p.art) : artwork(p.art));
+      const labels = zones();
+      const choice = (key, i, name, on, disabled = false) =>
+        `<button type="button" data-do="${key}" data-value="${i}" aria-pressed="${on}" ${disabled ? "disabled" : ""}>${name}</button>`;
+
       return `<div class="st-studio">
  <section class="st-canvas">
  ${pick("side", [l("front"), l("back")])}
- ${picture(d)}
- <div class="st-caption">${l("move")}</div>
+ ${picture(d, true)}
+ <div class="st-caption">${sideOf(current) === d.side ? l("move") : tr("برای چاپ در این سمت، طرح اضافه کن.", "Add a print on this side.")}</div>
  </section>
  <section class="st-controls">
  ${title("studio")}
@@ -87,15 +106,28 @@ ${edit ? `<div class="st-actions">${stepper(item, i)}${btn("remove", t("remove_6
  <div class="st-swatches">${colors.map((c, i) => btn("color", `<span style="background:${c}"></span><em>${l("shade" + i)}</em>`, i, i === d.color ? "chosen" : "")).join("")}<span>${l("shade" + d.color)}</span></div>
  ${pick("size", sizes)}
  </div>
- <div class="st-group"><h2><i>02</i>${l("choose")}</h2>
- <div class="st-source">${link("dashboard/gallery", l("gallery"))}${link("dashboard/designs", l("mine") + " ↗")}</div>
- ${d.art < 0 ? `<div class="st-private"><img src="${s.images.get(-d.art) || ""}" alt="">${l("private")} #${num(-d.art)}</div>` : gallery(true)}
+ <div class="st-group mp-list">
+ <h2><i>02</i>${tr("چاپ‌های لباس", "Prints")} (${num(d.prints.length)}) ${btn("addLayer", tr("＋ افزودن طرح", "＋ Add print"))}</h2>
+ ${d.prints
+   .map(
+     (p, i) => `<div class="mp-row">
+ ${choice("layer", i, `<img src="${thumb(p) || ""}" alt=""><span>${labels[p.zone]}<br><bdi>${cm(p)}</bdi></span><bdi>${money(price(p))}</bdi>`, d.active === i)}
+ ${d.prints.length > 1 ? `<button type="button" data-do="removeLayer" data-value="${i}" aria-label="${t("remove_65")} ${num(i + 1)}">×</button>` : ""}</div>`,
+   )
+   .join("")}
+ <div class="st-source">${link("dashboard/gallery", l("gallery"))}${link("dashboard/designs", l("mine"))}${link("dashboard/upload", l("upload"))}</div>
+ ${gallery(true)}
  </div>
- <div class="st-group"><h2><i>03</i>${l("placement")}${btn("center", l("center"))}</h2>
- <div class="st-sliders">${["scale", "x", "y"].map((k) => `<label>${l(k)}<input type="range" dir="ltr" data-range="${k}" min="${k === "scale" ? 30 : -100}" max="100" value="${d[k]}"></label>`).join("")}</div></div>
- <div class="st-line">${row(l("garment"), money(fees[d.model]))}${row(l("print"), money(print))}</div>
+ <div class="st-group mp-place"><h2><i>03</i>${tr("محل چاپ", "Print placement")} ${btn("center", l("center"))}</h2>
+ <div class="mp-options">${labels.map((v, i) => choice("zone", i, v, current.zone === i)).join("")}</div>
+ <h3>${tr("ابعاد چاپ (سانتی‌متر)", "Print size (cm)")}</h3>
+ <div class="mp-options" dir="ltr">${formats.map((f, i) => choice("format", i, f.join(" × "), current.format === i, current.zone >= 2 && i > 1)).join("")}</div>
+ ${current.zone >= 2 ? `<small>${tr("روی آستین فقط دو اندازهٔ کوچک قابل چاپه.", "Sleeves support the two smallest sizes.")}</small>` : ""}
+ <div class="st-sliders">${["x", "y"].map((k) => `<label>${l(k)}<input type="range" dir="ltr" data-range="${k}" min="-100" max="100" value="${current[k]}"></label>`).join("")}</div></div>
+ <div class="st-line">${row(l("garment"), money(fees[d.model]))}${row(l("print") + " × " + num(d.prints.length), money(unit(d) - fees[d.model]))}</div>
  <div class="st-actions">${stepper(d, -1)}${btn("add", (s.edit < 0 ? t("add_to_cart_443") : l("save")) + " · " + money(cost(d)), "", "primary")}</div>
  ${btn("saveDesign", l("saveArt"), "", "db-save")}${intro}</section></div>`;
+    }
     case "/dashboard/gallery":
       return (
         title("gallery") +
@@ -106,38 +138,46 @@ ${edit ? `<div class="st-actions">${stepper(item, i)}${btn("remove", t("remove_6
       return (
         title("saved") +
         (s.saved.length
-          ? `<div class="db-grid">${s.saved.map((item, i) => `<article>${picture(item)}<h3>${l("model" + item.model)} · ${sizes[item.size]}</h3><div class="st-source">${btn("restore", l("edit"), i)}${btn("unsave", t("remove_65"), i)}</div></article>`).join("")}</div>`
+          ? `<div class="db-grid">${s.saved.map((item, i) => `<article>${picture(item)}<h3>${l("model" + item.model)} · ${sizes[item.size]}</h3><p>${description(item, t)}</p><div class="st-source">${btn("restore", l("edit"), i)}${btn("unsave", t("remove_65"), i)}</div></article>`).join("")}</div>`
           : `<p>${l("emptySaved")}</p>` +
             link("dashboard/studio", l("studio"), "primary"))
       );
     case "/dashboard/garments":
       return (
         title("pick") +
-        `<div class="db-grid">${fees.map((price, model) => link("dashboard/studio?model=" + model, picture({ ...d, model, art: model, color: [0, 3, 2][model], side: 0 }) + row(l("model" + model), money(price)))).join("")}</div>` +
+        `<div class="db-grid db-pick">${fees.map((price, model) => link("dashboard/studio?model=" + model, `<img alt="" src="/assets/nego/category-${model}.webp">` + row(l("model" + model), money(price)))).join("")}</div>` +
         intro
       );
-    case "/dashboard":
-      return `<div class="db-hero"><div><small>${l("welcome")} ${escape(s.profile.name || s.user.name)}</small>${title("startPrint")}<p>${l("chooseModel")}</p>${link("dashboard/garments", l("new") + " ↗", "primary")}</div><div class="db-art">${picture({ ...d, art: 1, color: 3, model: 1, side: 0, scale: 80, x: 0, y: 0 })}${picture({ ...d, art: 0, color: 0, model: 0, side: 0, scale: 84, x: 0, y: 0 })}</div></div>
- <div class="db-kpis">${[
-   ["designs", "mine", s.images.size],
-   ["saved", "saved", s.saved.length],
-   ["orders", "orders", s.orders.length],
- ]
-   .map(([url, key, n]) =>
-     link("dashboard/" + url, l(key) + "<strong>" + num(n) + "</strong>"),
-   )
-   .join("")}</div>
- <div class="st-source"><h2>${l("latest")}</h2>${link("dashboard/orders", l("orders") + " ↗")}</div>${s.orders.length ? s.orders.slice(0, 3).map(orderLink).join("") : `<p>${l("emptyOrders")}</p>`}${intro}`;
+    case "/dashboard": {
+      const fa = document.documentElement.lang === "fa";
+      const tr = (a, b) => (fa ? a : b);
+      const arrow =
+        '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>';
+      return `<div class="db-home">
+      <div class="db-greeting"><h1>${tr("سلام،", "Hello,")} <bdi>${escape(s.profile.name || s.user.name)}</bdi></h1>
+      <a href="#/dashboard/upload">${tr("آپلود طرح خودم", "Upload artwork")} ${arrow}</a></div>
+      <section class="db-cover">
+      <img src="/assets/nego/crane.webp" alt="" fetchpriority="high">
+      <div><small dir="ltr">NEGO STUDIO</small>
+      <h2>${tr("لباست رو طراحی کن", "Design your own")}</h2>
+      <p>${tr("از طرح‌های آماده انتخاب کن یا طرح خودت رو روی لباس ببین.", "Choose a print or try your own artwork on a garment.")}</p>
+      <a href="#/dashboard/garments">${l("new")} ${arrow}</a></div></section>
+      <div class="db-section"><h2>${tr("انتخاب لباس", "Choose a garment")}</h2>${link("dashboard/gallery", l("gallery") + arrow)}</div>
+      <div class="db-models">${fees.map((price, i) => `<a href="#/dashboard/studio?model=${i}"><img src="/assets/nego/category-${i}.webp" alt=""><div><h3>${l("model" + i)}</h3><span>${tr("از", "From")} ${money(price)}</span></div>${arrow}</a>`).join("")}</div>
+      <div class="db-section"><h2>${l("latest")}</h2>${link("dashboard/orders", tr("همهٔ سفارش‌ها", "View orders") + arrow)}</div>
+      <div class="db-history">${s.orders.length ? s.orders.slice(0, 3).map(orderLink).join("") : `<p>${l("emptyOrders")}</p>`}</div>
+      ${intro}</div>`;
+    }
     case "/dashboard/upload":
       return panel(
         title("upload") +
-          `<p>${l("privacy")}</p><label class="st-drop"><input type="file" accept="image/png,image/jpeg"><span>${l("upload")} ＋</span><small>${l("uploadHelp")}</small></label>` +
+          `<p>${import.meta.env.DEV ? (document.documentElement.lang === "fa" ? "طرح‌های آزمایشی فقط در این صفحه می‌مانند و با بازخوانی پاک می‌شوند." : "Demo uploads stay in this page and disappear on reload.") : l("privacy")}</p><label class="st-drop"><input type="file" accept="image/png,image/jpeg"><span>${l("upload")} ＋</span><small>${l("uploadHelp")}</small></label>` +
           link("dashboard/designs", l("mine")),
       );
     case "/dashboard/designs":
       return panel(
         title("mine") +
-          `<p>${l("privacy")}</p>${link("dashboard/upload", l("upload") + " ＋", "primary")}` +
+          `<p>${import.meta.env.DEV ? (document.documentElement.lang === "fa" ? "طرح‌های آزمایشی فقط در این صفحه می‌مانند و با بازخوانی پاک می‌شوند." : "Demo uploads stay in this page and disappear on reload.") : l("privacy")}</p>${link("dashboard/upload", l("upload") + " ＋", "primary")}` +
           (s.images.size
             ? `<div class="st-my">${[...s.images]
                 .sort(([a], [b]) => b - a)
